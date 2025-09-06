@@ -1,0 +1,35 @@
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import connectDB from "./config/db.js";
+
+// Import routes
+import authRoutes from "./routes/authRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import adminTripRoutes from "./routes/adminTripRoutes.js";
+import bookingRoutes from "./routes/bookingRoutes.js";
+
+dotenv.config();
+
+const app = express();
+
+// Middlewares
+app.use(cors());
+app.use(express.json());
+
+// Connect to database
+connectDB();
+
+// Routes
+app.use("/api/auth", authRoutes);
+app.use("/api/trips", userRoutes);
+app.use("/api/bookings", bookingRoutes);
+app.use("/admin/trips", adminTripRoutes);
+
+// Health check route
+app.get("/api/serverhealth", (req, res) => {
+  res.json({ success: true, message: "HRMS API is running" });
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`HRMS Server running on port ${PORT}`));

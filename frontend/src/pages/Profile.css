@@ -1,0 +1,112 @@
+/* Profile Page Styles */
+.profile-container {
+  padding: 40px 80px;
+  background-color: #f8f9ff;
+  min-height: 100vh;
+}
+
+/* Profile Info Card */
+.profile-info {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-details h2 {
+  margin: 0 0 4px 0;
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+}
+
+.profile-details .email {
+  margin: 0 0 8px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.manage-profile {
+  color: #1976d2;
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.manage-profile:hover {
+  text-decoration: underline;
+}
+
+/* Section Titles */
+.section-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 32px 0 16px 0;
+  color: #333;
+}
+
+/* Grid Layout */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.past-grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+/* No Bookings Message */
+.no-bookings {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #666;
+  font-style: italic;
+  padding: 40px;
+  background: white;
+  border-radius: 12px;
+  border: 2px dashed #ddd;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .profile-container {
+    padding: 20px;
+  }
+  
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .profile-info {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .profile-avatar {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-container {
+    padding: 16px;
+  }
+  
+  .section-title {
+    font-size: 18px;
+  }
+}

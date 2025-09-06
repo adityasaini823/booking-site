@@ -1,0 +1,244 @@
+/* Booking Card Styles */
+.booking-card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid rgba(224, 224, 224, 0.74);
+  padding: 16px;
+  transition: transform 0.3s ease;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.booking-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.past-booking-card {
+  max-width: none;
+}
+
+/* Header Section */
+.booking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.booking-id {
+  font-size: 14px;
+  font-weight: bold;
+  color: #666;
+  margin: 0;
+}
+
+.booking-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Status Chips */
+.chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.chip.info {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.chip.success {
+  background-color: #e8f5e8;
+  color: #2e7d32;
+}
+
+/* Booking Details */
+.booking-detail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #666;
+}
+
+.booking-detail:last-of-type {
+  margin-bottom: 16px;
+}
+
+/* Icons */
+.icon {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  transition: all 0.3s ease;
+}
+
+.icon-primary {
+  fill: #1976d2;
+}
+
+.transformIcon {
+  transform: rotate(90deg);
+  transition: transform 0.3s ease;
+  width: 32px;
+  height: 32px;
+}
+
+.transformIcon:hover {
+  transform: rotate(135deg);
+}
+
+.bus-icon {
+  fill: #2e7d32;
+}
+
+/* Bus Section for Past Bookings */
+.bus-section {
+  background-color: #e8fce8;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+  border-radius: 8px;
+}
+
+/* Flight Section for Upcoming Bookings */
+.flight-section {
+  background-color: #e3f2fd;
+  padding: 12px;
+  display: flex;
+  font-weight: bold;
+  justify-content: center;
+  margin-top: 12px;
+  border-radius: 8px; 
+}
+
+.bus-icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .booking-card {
+    max-width: 100%;
+    margin: 0;
+  }
+  
+  .booking-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .booking-icon {
+    align-self: flex-end;
+  }
+}
+
+/* Animation for card entrance */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.booking-card {
+  animation: slideInUp 0.5s ease-out;
+}
+
+/* Hover effects for icons */
+.icon:hover {
+  transform: scale(1.1);
+}
+
+.bus-icon:hover {
+  fill: #1b5e20;
+}
+
+.icon-primary:hover {
+  fill: #1565c0;
+}
+
+/* Booking Container */
+.booking-container {
+  padding: 30px;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 32px 0 16px 0;
+  color: #333;
+}
+
+.section-title:first-child {
+  margin-top: 0;
+}
+
+/* Grid Layout */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.past-grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+/* No Bookings Message */
+.no-bookings {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #666;
+  font-style: italic;
+  padding: 40px;
+  background: white;
+  border-radius: 12px;
+  border: 2px dashed #ddd;
+}
+
+/* Loading Message */
+.loading-message {
+  text-align: center;
+  color: #666;
+  font-size: 18px;
+  padding: 40px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .booking-container {
+    padding: 16px;
+  }
+  
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .section-title {
+    font-size: 18px;
+  }
+}
