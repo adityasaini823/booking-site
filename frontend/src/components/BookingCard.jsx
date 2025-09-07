@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './BookingCard.css';
+import userApi from '../api/userApi';
 
 // SVG Icons as React components
 const FlightTakeoffIcon = () => (
@@ -38,63 +39,90 @@ export default function BookingCard() {
   const [upcomingBookings, setUpcomingBookings] = useState([]);
   const [pastBookings, setPastBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Static booking data
-  const bookings = [
-    {
-      id: "SLK79012",
-      from: "New York",
-      to: "Los Angeles",
-      date: "2024-11-15",
-      time: "08:30 AM - 01:30 PM",
-      seats: "A2",
-      status: "upcoming",
-    },
-    {
-      id: "SLK47578",
-      from: "Los Angeles",
-      to: "San Francisco",
-      date: "2024-11-21",
-      time: "05:30 PM - 10:30 PM",
-      seats: "C2",
-      status: "upcoming",
-    },
-    {
-      id: "SLK12345",
-      from: "Washington D.C.",
-      to: "Philadelphia",
-      date: "2024-10-10",
-      time: "06:00 AM - 12:30 PM",
-      seats: "B3",
-      status: "past",
-    },
-    {
-      id: "SLK167654",
-      from: "Chicago",
-      to: "St. Louis",
-      date: "2024-10-02",
-      time: "02:00 PM - 10:00 PM",
-      seats: "A7, B8",
-      status: "past",
-    },
-    {
-      id: "SLK10987",
-      from: "Miami",
-      to: "Orlando",
-      date: "2024-09-18",
-      time: "09:00 AM - 12:00 PM",
-      seats: "F1",
-      status: "past",
-    },
-  ];
+  // Function to determine if booking is upcoming or past
+  const isUpcoming = (travelDate) => {
+    const today = new Date();
+    const bookingDate = new Date(travelDate);
+    return bookingDate >= today;
+  };
+
+  // Function to format date
+  const formatDate = (dateString) => {
+    if (!dateString) return "N/A";
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
+    });
+  };
+
+  // Function to format time
+  const formatTime = (departureTime, arrivalTime) => {
+    if (!departureTime) return "N/A";
+    if (!arrivalTime) return departureTime; // Show only departure time if arrival time is missing
+    return `${departureTime} - ${arrivalTime}`;
+  };
+
+  // Function to transform API booking data
+  const transformBookingData = (apiBookings) => {
+    return apiBookings.map(booking => ({
+      id: booking._id ? `#${booking._id.slice(-8).toUpperCase()}` : "N/A",
+      from: booking.trip?.from || "N/A",
+      to: booking.trip?.to || "N/A",
+      date: formatDate(booking.travelDate),
+      time: formatTime(booking.trip?.departureTime, booking.trip?.arrivalTime),
+      seats: booking.seats ? booking.seats.join(", ") : "N/A",
+      status: isUpcoming(booking.travelDate) ? "upcoming" : "past",
+      totalAmount: booking.totalAmount || 0,
+      bookingStatus: booking.bookingStatus || "confirmed",
+      paymentStatus: booking.paymentStatus || "paid"
+    }));
+  };
+
+  // Fetch user bookings from API
+  const fetchUserBookings = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('Fetching user bookings...');
+      const response = await userApi.getUserBookings();
+      
+      if (response.success && response.bookings) {
+        console.log('Bookings fetched:', response.bookings);
+        
+        // Transform API data
+        const transformedBookings = transformBookingData(response.bookings);
+        
+        // Separate upcoming and past bookings
+        const upcoming = transformedBookings.filter(booking => booking.status === "upcoming");
+        const past = transformedBookings.filter(booking => booking.status === "past");
+        
+        setUpcomingBookings(upcoming);
+        setPastBookings(past);
+        
+        console.log('Upcoming bookings:', upcoming);
+        console.log('Past bookings:', past);
+      } else {
+        throw new Error('Invalid response format from server');
+      }
+    } catch (err) {
+      console.error('Error fetching user bookings:', err);
+      setError(err.message || 'Failed to load bookings');
+      
+      // Set empty arrays on error
+      setUpcomingBookings([]);
+      setPastBookings([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    // Simulate API call delay
-    setTimeout(() => {
-      setUpcomingBookings(bookings.filter((b) => b.status === "upcoming"));
-      setPastBookings(bookings.filter((b) => b.status === "past"));
-      setLoading(false);
-    }, 1000);
+    fetchUserBookings();
   }, []);
 
   const renderBookingCard = (booking, isUpcoming) => (
@@ -158,8 +186,58 @@ export default function BookingCard() {
     );
   }
 
+  if (error) {
+    return (
+      <div className="booking-container">
+        <div style={{ 
+          textAlign: 'center', 
+          padding: '20px',
+          color: '#c62828',
+          backgroundColor: '#ffebee',
+          borderRadius: '8px',
+          margin: '20px 0'
+        }}>
+          <h3>Error Loading Bookings</h3>
+          <p>{error}</p>
+          <button 
+            onClick={fetchUserBookings}
+            style={{ 
+              padding: '10px 20px', 
+              backgroundColor: '#2196f3', 
+              color: 'white', 
+              border: 'none', 
+              borderRadius: '4px',
+              cursor: 'pointer',
+              marginTop: '10px'
+            }}
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="booking-container">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <h3 className="section-title">My Bookings</h3>
+        <button 
+          onClick={fetchUserBookings}
+          style={{ 
+            padding: '8px 16px', 
+            backgroundColor: '#2196f3', 
+            color: 'white', 
+            border: 'none', 
+            borderRadius: '4px',
+            cursor: 'pointer',
+            fontSize: '14px'
+          }}
+        >
+          🔄 Refresh
+        </button>
+      </div>
+      
       <h3 className="section-title">Upcoming Bookings</h3>
       <div className="grid">
         {upcomingBookings.length > 0 ? (

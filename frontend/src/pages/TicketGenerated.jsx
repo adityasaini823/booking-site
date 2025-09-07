@@ -1,11 +1,13 @@
-import React from "react";
+import React, { useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 import qrCode from "../assets/qrcode.png";
 
 export default function TicketGenerated() {
   const location = useLocation();
   const navigate = useNavigate();
+  const ticketRef = useRef(null);
   
   // Get booking data from navigation state
   const { booking, tripData, passengerDetails } = location.state || {};
@@ -71,6 +73,57 @@ export default function TicketGenerated() {
     
     return `${diffHours}h ${diffMinutes}min`;
   }
+
+  // Download ticket as PDF
+  const downloadTicket = async () => {
+    try {
+      const element = ticketRef.current;
+      if (!element) {
+        alert('Ticket not found');
+        return;
+      }
+
+      // Create canvas from the ticket element
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff'
+      });
+
+      // Create PDF
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      
+      // Calculate dimensions to fit the ticket
+      const imgWidth = 210; // A4 width in mm
+      const pageHeight = 295; // A4 height in mm
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let heightLeft = imgHeight;
+
+      let position = 0;
+
+      // Add image to PDF
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      // Add new page if content is longer than one page
+      while (heightLeft >= 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      // Download the PDF
+      const fileName = `ticket-${bookingData.bookingId}-${bookingData.passengerName.replace(/\s+/g, '-')}.pdf`;
+      pdf.save(fileName);
+      
+    } catch (error) {
+      console.error('Error downloading ticket:', error);
+      alert('Failed to download ticket. Please try again.');
+    }
+  };
 
   return (
     <>
@@ -268,7 +321,7 @@ export default function TicketGenerated() {
         <p>Your trip is successfully booked. Enjoy your journey!</p>
       </div>
 
-      <div className="booking-card">
+      <div className="booking-card" ref={ticketRef}>
         {/* Header */}
         <div className="booking-header">
           <div>
@@ -319,11 +372,16 @@ export default function TicketGenerated() {
           <p>Scan this QR code at the boarding gate</p>
         </div>
 
-        {/* Buttons */}
-        <div className="button-group">
-          <button className="download-btn">⬇ Download Ticket</button>
-          <button className="view-btn">👁 View Ticket</button>
-        </div>
+      </div>
+
+      {/* Download Button */}
+      <div className="button-group">
+        <button className="download-btn" onClick={downloadTicket}>
+          📥 Download Ticket
+        </button>
+        <button className="back-btn" onClick={() => navigate('/')}>
+          🏠 Back to Home
+        </button>
       </div>
     </div>
     </>
