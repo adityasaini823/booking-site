@@ -1,5 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { registerUser } from "../redux/slices/authSlice";
 import {
   Box,
   Card,
@@ -12,20 +14,37 @@ import {
   IconButton,
 } from "@mui/material";
 
-export default function Login() {
+export default function Signup() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { isAuthenticated, loading, error } = useSelector(state => state.auth);
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({name: "", email: "", password: "",confirmPassword: "" });
+
+  // Navigate after successful registration
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate("/");
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Signup Data:", formData);
-    // TODO: Add login logic here
-    // For now, just navigate to home
-    // navigate('/');
+    
+    // Validate passwords match
+    if (formData.password !== formData.confirmPassword) {
+      alert("Passwords don't match!");
+      return;
+    }
+
+    // Remove confirmPassword from data
+    const { confirmPassword, ...userData } = formData;
+    
+    console.log("Signup Data:", userData);
+    dispatch(registerUser(userData));
   };
 
     return (
@@ -43,7 +62,6 @@ export default function Login() {
         sx={{
           width: 380,
           padding: 3,
-          boxShadow: "0 8px 24px rgba(0,0,0,0.1)",
           borderRadius: "12px",
           textAlign: "center",
           border: "1px solid #e0e0e0",

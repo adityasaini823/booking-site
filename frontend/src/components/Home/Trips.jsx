@@ -14,6 +14,7 @@ import {
 import EventSeatIcon from "@mui/icons-material/EventSeat";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import { useNavigate } from "react-router-dom";
 
 const trips = [
   {
@@ -57,6 +58,7 @@ const trips = [
 ];
 
 export default function Trips() {
+  const navigate = useNavigate();
   return (
     <Box
       sx={{
@@ -177,6 +179,7 @@ export default function Trips() {
                 {/* Book Now Button */}
                 <Button
                   fullWidth
+                  onClick={() => navigate(`/booktrip/${trip.id}`, { state: { trip } })}
                   variant="contained"
                   size="large"
                   sx={{

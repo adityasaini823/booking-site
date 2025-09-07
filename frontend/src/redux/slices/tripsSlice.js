@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 // Async thunks for API calls
 export const fetchTrips = createAsyncThunk(
@@ -9,7 +9,7 @@ export const fetchTrips = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await axios.get(`${API_URL}/trips`);
-      return response.data.trips;
+      return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch trips');
     }
@@ -21,7 +21,7 @@ export const fetchTripById = createAsyncThunk(
   async (tripId, { rejectWithValue }) => {
     try {
       const response = await axios.get(`${API_URL}/trips/${tripId}`);
-      return response.data.trip;
+      return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch trip');
     }
@@ -30,13 +30,13 @@ export const fetchTripById = createAsyncThunk(
 
 export const createTrip = createAsyncThunk(
   'trips/createTrip',
-  async (tripData, { rejectWithValue, getState }) => {
+  async (tripData, { rejectWithValue }) => {
     try {
-      const token = getState().auth.token;
-      const response = await axios.post(`${API_URL}/admin/trips`, tripData, {
+      const token = localStorage.getItem('token');
+      const response = await axios.post(`${API_URL}/trips`, tripData, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      return response.data.trip;
+      return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'Failed to create trip');
     }
@@ -45,13 +45,13 @@ export const createTrip = createAsyncThunk(
 
 export const updateTrip = createAsyncThunk(
   'trips/updateTrip',
-  async ({ tripId, tripData }, { rejectWithValue, getState }) => {
+  async ({ tripId, tripData }, { rejectWithValue }) => {
     try {
-      const token = getState().auth.token;
-      const response = await axios.put(`${API_URL}/admin/trips/${tripId}`, tripData, {
+      const token = localStorage.getItem('token');
+      const response = await axios.put(`${API_URL}/trips/${tripId}`, tripData, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      return response.data.trip;
+      return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'Failed to update trip');
     }
@@ -60,10 +60,10 @@ export const updateTrip = createAsyncThunk(
 
 export const deleteTrip = createAsyncThunk(
   'trips/deleteTrip',
-  async (tripId, { rejectWithValue, getState }) => {
+  async (tripId, { rejectWithValue }) => {
     try {
-      const token = getState().auth.token;
-      await axios.delete(`${API_URL}/admin/trips/${tripId}`, {
+      const token = localStorage.getItem('token');
+      await axios.delete(`${API_URL}/trips/${tripId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       return tripId;
@@ -101,7 +101,6 @@ const tripsSlice = createSlice({
       .addCase(fetchTrips.fulfilled, (state, action) => {
         state.loading = false;
         state.trips = action.payload;
-        state.error = null;
       })
       .addCase(fetchTrips.rejected, (state, action) => {
         state.loading = false;
@@ -115,29 +114,52 @@ const tripsSlice = createSlice({
       .addCase(fetchTripById.fulfilled, (state, action) => {
         state.loading = false;
         state.currentTrip = action.payload;
-        state.error = null;
       })
       .addCase(fetchTripById.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })
       // Create Trip
+      .addCase(createTrip.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
       .addCase(createTrip.fulfilled, (state, action) => {
+        state.loading = false;
         state.trips.push(action.payload);
       })
+      .addCase(createTrip.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
       // Update Trip
+      .addCase(updateTrip.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
       .addCase(updateTrip.fulfilled, (state, action) => {
+        state.loading = false;
         const index = state.trips.findIndex(trip => trip._id === action.payload._id);
         if (index !== -1) {
           state.trips[index] = action.payload;
         }
-        if (state.currentTrip && state.currentTrip._id === action.payload._id) {
-          state.currentTrip = action.payload;
-        }
+      })
+      .addCase(updateTrip.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       })
       // Delete Trip
+      .addCase(deleteTrip.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
       .addCase(deleteTrip.fulfilled, (state, action) => {
+        state.loading = false;
         state.trips = state.trips.filter(trip => trip._id !== action.payload);
+      })
+      .addCase(deleteTrip.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       });
   },
 });

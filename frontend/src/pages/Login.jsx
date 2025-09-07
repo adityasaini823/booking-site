@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Box,
@@ -13,11 +13,22 @@ import {
 } from "@mui/material";
 import { Email, Visibility, VisibilityOff } from "@mui/icons-material";
 import FlightIcon from "../assets/flight.svg"
+import { loginUser } from "../redux/slices/authSlice";
+import { useDispatch, useSelector } from "react-redux";
 
 export default function Login() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { isAuthenticated, loading, error } = useSelector(state => state.auth);
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({ email: "", password: "" });
+
+  // Navigate after successful login
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate("/");
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -30,9 +41,8 @@ export default function Login() {
   const handleSubmit = (e) => {
     e.preventDefault();
     console.log("Login Data:", formData);
-    // TODO: Add login logic here
-    // For now, just navigate to home
-    // navigate('/');
+    dispatch(loginUser(formData));
+    // Don't navigate immediately - let Redux handle the success
   };
 
     return (
@@ -50,7 +60,6 @@ export default function Login() {
         sx={{
           width: 380,
           padding: 3,
-          boxShadow: "0 8px 24px rgba(0,0,0,0.1)",
           borderRadius: "12px",
           textAlign: "center",
           border: "1px solid #e0e0e0",
@@ -83,7 +92,7 @@ export default function Login() {
               }}
         
             >
-             <img src={FlightIcon}  />
+             <img src={FlightIcon} alt="Flight Icon" />
             </Box>
           </Box>
 
@@ -100,6 +109,22 @@ export default function Login() {
            >
              Welcome ! Please enter your credentials to continue.
            </Typography>
+
+           {error && (
+             <Typography
+               variant="body2"
+               sx={{ 
+                 color: "error.main", 
+                 marginBottom: 2, 
+                 textAlign: "center",
+                 backgroundColor: "#ffebee",
+                 padding: 1,
+                 borderRadius: 1
+               }}
+             >
+               {error}
+             </Typography>
+           )}
 
            <form onSubmit={handleSubmit}>
             <TextField
@@ -156,6 +181,7 @@ export default function Login() {
              <Button
                fullWidth
                variant="contained"
+               disabled={loading}
                size="large"
                sx={{
                  backgroundColor: "#1976d2",
@@ -168,7 +194,7 @@ export default function Login() {
                }}
                type="submit"
              >
-               Log In
+               {loading ? "Logging In..." : "Log In"}
              </Button>
           </form>
 

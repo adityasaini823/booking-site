@@ -1,28 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { useUser } from "../context/UserContext";
 import BookingCard from "../components/BookingCard";
 import "./Profile.css";
 
 export default function Profile() {
-  const [user, setUser] = useState(null);
-  const [error, setError] = useState("");
-
-  // Dummy API simulation
-  useEffect(() => {
-    try {
-      // You can replace this with your API call later
-      const userData = {
-        name: "Alex Johnson",
-        email: "alex.johnson@email.com",
-        avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-      };
-
-
-      setUser(userData);
-      
-    } catch (err) {
-      setError("Failed to load profile");
-    }
-  }, []);
+  const { user, loading, error } = useUser();
 
   if (error) {
     return (
@@ -36,13 +18,13 @@ export default function Profile() {
     <div className="profile-container">
       <div className="profile-info">
         <img
-          src={user?.avatar}
-          alt={user?.name}
+          src={user?.avatar || "https://randomuser.me/api/portraits/men/32.jpg"}
+          alt={user?.name || "User"}
           className="profile-avatar"
         />
         <div className="profile-details">
-          <h2>{user?.name}</h2>
-          <div className="email">{user?.email}</div>
+          <h2>{user?.name || "Loading..."}</h2>
+          <div className="email">{user?.email || "Loading..."}</div>
           <a href="/user-details" className="manage-profile">Manage Profile</a>
         </div>
       </div>

@@ -1,7 +1,10 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Provider } from 'react-redux';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from './theme';
+import { store } from './redux/store';
+import { UserProvider } from './context/UserContext';
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navigation from "./components/Navigation";
 
@@ -12,10 +15,11 @@ import Signup from "./pages/Signup";
 
 // User Pages
 import TripDetails from "./pages/TripDetails";
-import Checkout from "./pages/Checkout";
+import BookTrip from "./pages/BookTrip";
 import MyBookings from "./pages/MyBookings";
 import Profile from "./pages/Profile";
 import UserDetails from "./pages/UserDetails";
+import ConfirmBooking from "./pages/ConfirmBooking";
 
 // Admin Pages
 import AdminPanel from "./pages/AdminPanel";
@@ -24,11 +28,13 @@ import ManageTrips from "./pages/ManageTrips";
 
 export default function App() {
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <Router>
-        <Navigation />
-        <Routes>
+    <Provider store={store}>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <UserProvider>
+          <Router>
+            <Navigation />
+            <Routes>
         {/* Public Routes */}
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<Login />} />
@@ -41,9 +47,15 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/checkout" element={
+        <Route path="/booktrip/:id" element={
             <ProtectedRoute roles={["user", "admin"]}>
-              <Checkout />
+              <BookTrip />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/confirmbooking/:tripId" element={
+            <ProtectedRoute roles={["user", "admin"]}>
+              <ConfirmBooking />
             </ProtectedRoute>
           }
         />
@@ -85,8 +97,10 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-      </Routes>
-    </Router>
-    </ThemeProvider>
+            </Routes>
+          </Router>
+        </UserProvider>
+      </ThemeProvider>
+    </Provider>
   );
 }

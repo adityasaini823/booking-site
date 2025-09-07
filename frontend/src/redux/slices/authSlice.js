@@ -1,13 +1,14 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 // Async thunks for API calls
 export const loginUser = createAsyncThunk(
   'auth/login',
   async (credentials, { rejectWithValue }) => {
     try {
+      console.log("Login Data:", credentials);
       const response = await axios.post(`${API_URL}/auth/login`, credentials);
       localStorage.setItem('token', response.data.token);
       return response.data;
@@ -30,8 +31,8 @@ export const registerUser = createAsyncThunk(
   }
 );
 
-export const loadUser = createAsyncThunk(
-  'auth/loadUser',
+export const getCurrentUser = createAsyncThunk(
+  'auth/getCurrentUser',
   async (_, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem('token');
@@ -44,8 +45,7 @@ export const loadUser = createAsyncThunk(
       });
       return response.data;
     } catch (error) {
-      localStorage.removeItem('token');
-      return rejectWithValue('Invalid token');
+      return rejectWithValue(error.response?.data?.message || 'Failed to get user');
     }
   }
 );
@@ -53,7 +53,7 @@ export const loadUser = createAsyncThunk(
 const initialState = {
   user: null,
   token: localStorage.getItem('token'),
-  isAuthenticated: false,
+  isAuthenticated: !!localStorage.getItem('token'),
   loading: false,
   error: null,
 };
@@ -66,7 +66,6 @@ const authSlice = createSlice({
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;
-      state.error = null;
       localStorage.removeItem('token');
     },
     clearError: (state) => {
@@ -82,16 +81,13 @@ const authSlice = createSlice({
       })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
-        state.isAuthenticated = true;
         state.user = action.payload.user;
         state.token = action.payload.token;
+        state.isAuthenticated = true;
         state.error = null;
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
-        state.isAuthenticated = false;
-        state.user = null;
-        state.token = null;
         state.error = action.payload;
       })
       // Register
@@ -101,27 +97,29 @@ const authSlice = createSlice({
       })
       .addCase(registerUser.fulfilled, (state, action) => {
         state.loading = false;
-        state.isAuthenticated = true;
         state.user = action.payload.user;
         state.token = action.payload.token;
+        state.isAuthenticated = true;
         state.error = null;
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
-        state.isAuthenticated = false;
-        state.user = null;
-        state.token = null;
         state.error = action.payload;
       })
-      // Load User
-      .addCase(loadUser.fulfilled, (state, action) => {
-        state.isAuthenticated = true;
-        state.user = action.payload.user;
+      // Get Current User
+      .addCase(getCurrentUser.pending, (state) => {
+        state.loading = true;
       })
-      .addCase(loadUser.rejected, (state) => {
+      .addCase(getCurrentUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+        state.isAuthenticated = true;
+      })
+      .addCase(getCurrentUser.rejected, (state, action) => {
+        state.loading = false;
         state.isAuthenticated = false;
-        state.user = null;
         state.token = null;
+        localStorage.removeItem('token');
       });
   },
 });

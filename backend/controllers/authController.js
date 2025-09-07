@@ -55,11 +55,13 @@ export const register = async (req, res) => {
 
 // LOGIN USER
 export const login = async (req, res) => {
+  console.log("Login Data:", req.body);
   try {
     const { email, password } = req.body;
 
     // Find user
     const user = await User.findOne({ email });
+    console.log("User:", user);
     if (!user) {
       return res.status(401).json({ 
         success: false, 
@@ -69,6 +71,7 @@ export const login = async (req, res) => {
 
     // Check password
     const isPasswordValid = await bcrypt.compare(password, user.password);
+    console.log("Password valid:", isPasswordValid);
     if (!isPasswordValid) {
       return res.status(401).json({ 
         success: false, 
@@ -77,13 +80,15 @@ export const login = async (req, res) => {
     }
 
     // Generate JWT
+    const jwtSecret = process.env.JWT_SECRET || 'fallback_secret_key_for_development';
     const token = jwt.sign(
       { userId: user._id, role: user.role },
-      process.env.JWT_SECRET,
+      jwtSecret,
       { expiresIn: "7d" }
     );
 
-    res.json({
+    console.log("Login successful, sending response");
+    return res.status(200).json({
       success: true,
       message: "Login successful",
       token,
@@ -95,6 +100,7 @@ export const login = async (req, res) => {
       }
     });
   } catch (error) {
+    console.error("Login error:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 };

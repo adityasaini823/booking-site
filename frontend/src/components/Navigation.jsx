@@ -1,7 +1,8 @@
 import React from "react";
 import { useNavigate, NavLink } from "react-router-dom";
-import { useAppSelector, useAppDispatch } from "../store/hooks";
-import { logout } from "../store/slices/authSlice";
+import { useAppDispatch } from "../redux/hooks";
+import { logout } from "../redux/slices/authSlice";
+import { useUser } from "../context/UserContext";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Toolbar from "@mui/material/Toolbar";
@@ -40,7 +41,7 @@ const NavLinkStyled = styled(NavLink)(({ theme }) => ({
 export default function Navigation() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { isAuthenticated, user } = useAppSelector((state) => state.auth);
+  const { user, isAuthenticated } = useUser();
 
   const handleLogout = () => {
     dispatch(logout());
@@ -53,7 +54,7 @@ export default function Navigation() {
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="static" sx={{ backgroundColor: "white", boxShadow: 2 }}>
+      <AppBar position="static" sx={{ backgroundColor: "white" }}>
         <Toolbar>
           <Box sx={{display: "flex", alignItems: "center", justifyContent: "center", gap: 2}}>
           <Box

@@ -10,10 +10,6 @@
   margin: 0 auto;
 }
 
-.booking-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
 
 .past-booking-card {
   max-width: none;
@@ -94,10 +90,6 @@
   height: 32px;
 }
 
-.transformIcon:hover {
-  transform: rotate(135deg);
-}
-
 .bus-icon {
   fill: #2e7d32;
 }
@@ -161,19 +153,6 @@
 
 .booking-card {
   animation: slideInUp 0.5s ease-out;
-}
-
-/* Hover effects for icons */
-.icon:hover {
-  transform: scale(1.1);
-}
-
-.bus-icon:hover {
-  fill: #1b5e20;
-}
-
-.icon-primary:hover {
-  fill: #1565c0;
 }
 
 /* Booking Container */
