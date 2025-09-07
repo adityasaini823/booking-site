@@ -6,6 +6,7 @@ import connectDB from "./config/db.js";
 // Import routes
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 import adminTripRoutes from "./routes/adminTripRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 
@@ -29,6 +30,7 @@ connectDB();
 app.use("/api/auth", authRoutes);
 app.use("/api/trips", userRoutes);
 app.use("/api/bookings", bookingRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/admin/trips", adminTripRoutes);
 
 // Health check route

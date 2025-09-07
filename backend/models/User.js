@@ -25,8 +25,20 @@ const userSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  address: {
+    type: String,
+    trim: true
+  },
   dateOfBirth: {
     type: Date
+  },
+  avatar: {
+    type: String,
+    trim: true
+  },
+  dob:{
+    type: Date,
+    trim: true
   },
   isActive: {
     type: Boolean,

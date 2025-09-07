@@ -1,16 +1,69 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useUser } from "../context/UserContext";
+import { userApi } from "../api/userApi";
 
 export default function AccountProfile() {
+  const { user: contextUser } = useUser();
+  
   const [userProfile, setUserProfile] = useState({
-    name: "Alex Johnson",
-    email: "alex.johnson@email.com",
-    secondaryEmail: "john.doe@gmail.com",
+    name: "",
+    email: "",
+    secondaryEmail: "",
     password: "************",
-    phone: "+1 000-000-0000",
-    address: "St 32 main downtown, Los Angeles, California, USA",
-    dateOfBirth: "01-01-1992",
-    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+    phone: "",
+    address: "",
+    dateOfBirth: "",
+    avatar: "",
   });
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Fetch user profile data from API
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const response = await userApi.getUserProfile();
+        
+        if (response.success && response.user) {
+          const userData = response.user;
+          console.log("User data:", userData);
+          setUserProfile({
+            name: userData.name || "",
+            email: userData.email || "",
+            password: "************",
+            phone: userData.phone || "N/A",
+            address: userData.address || "N/A",
+            dateOfBirth: userData.dateOfBirth || "N/A",
+            avatar: userData.avatar || "https://randomuser.me/api/portraits/men/32.jpg",
+          });
+        }
+      } catch (err) {
+        console.error("Error fetching user profile:", err);
+        setError(err.message || "Failed to load user profile");
+        
+        // Fallback to context user data if API fails
+        if (contextUser) {
+          setUserProfile({
+            name: contextUser.name || "",
+            email: contextUser.email || "",
+            password: "************",
+            phone: contextUser.phone || "",
+            address: contextUser.address || "",
+            dateOfBirth: contextUser.dateOfBirth || "",
+            avatar: contextUser.avatar || "https://randomuser.me/api/portraits/men/32.jpg",
+          });
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserProfile();
+  }, [contextUser]);
 
   const [open, setOpen] = useState(false);
   const [field, setField] = useState("");
@@ -31,13 +84,61 @@ export default function AccountProfile() {
   };
 
   // Save updated field
-  const handleSave = () => {
-    setUserProfile((prev) => ({
-      ...prev,
-      [field]: tempValue,
-    }));
-    setOpen(false);
+  const handleSave = async () => {
+    try {
+      // Update local state immediately for better UX
+      setUserProfile((prev) => ({
+        ...prev,
+        [field]: tempValue,
+      }));
+
+      // Update on server
+      const updateData = { [field]: tempValue };
+      await userApi.updateUserProfile(updateData);
+      
+      setOpen(false);
+      // You could add a success message here
+    } catch (err) {
+      console.error("Error updating profile:", err);
+      // Revert local state on error
+      setUserProfile((prev) => ({
+        ...prev,
+        [field]: userProfile[field], // Revert to original value
+      }));
+      setError(err.message || "Failed to update profile");
+    }
   };
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        minHeight: '100vh',
+        fontSize: '18px'
+      }}>
+        Loading user details...
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        minHeight: '100vh',
+        color: 'red',
+        fontSize: '18px'
+      }}>
+        Error loading user details: {error}
+      </div>
+    );
+  }
 
   return (
     <>

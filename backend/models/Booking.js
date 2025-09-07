@@ -36,6 +36,31 @@ const bookingSchema = new mongoose.Schema({
   travelDate: {
     type: Date,
     required: true
+  },
+  paymentMethod: {
+    type: String,
+    enum: ["card", "wallet", "cash"],
+    default: "card"
+  },
+  passengerDetails: {
+    name: {
+      type: String,
+      required: true
+    },
+    email: {
+      type: String,
+      required: true
+    },
+    phone: {
+      type: String,
+      required: true
+    }
+  },
+  paymentDetails: {
+    cardNumber: String,
+    cardholderName: String,
+    expiryDate: String,
+    cvv: String
   }
 }, {
   timestamps: true

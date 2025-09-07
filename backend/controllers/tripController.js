@@ -1,10 +1,10 @@
 import Trip from "../models/Trip.js";
 //USER
-// GET ALL TRIPS (Public - for users to browse)
+
 export const getAllTrips = async (req, res) => {
   try {
-    const trips = await Trip.find();
-    res.json({ success: true, trips });
+    const trips = await Trip.find({ status: 'active' }).sort({ departureDate: 1 });
+    res.json({ success: true, data: trips });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -16,7 +16,7 @@ export const getTripById = async (req, res) => {
     if (!trip) {
       return res.status(404).json({ success: false, message: "Trip not found" });
     }
-    res.json({ success: true, trip });
+    res.json({ success: true, data: trip });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

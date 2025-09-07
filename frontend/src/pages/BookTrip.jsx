@@ -1,20 +1,65 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import "./BookTrip.css";
+import userApi from "../api/userApi";
+
 export default function BooktripData() {
-  const [tripData] = useState({
-    id: "001", // Add missing ID
-    from: "New York (NYC)",
-    to: "Boston (BOS)",
-    date: "October 26, 2024",
-    time: "09:00 AM",
-    price: 48,
-    image:
-      "https://images.pexels.com/photos/325185/pexels-photo-325185.jpeg?auto=compress",
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { id } = useParams();
+  
+  const [tripData, setTripData] = useState({
+    id: "",
+    from: "",
+    to: "",
+    date: "",
+    time: "",
+    price: "",
+    image: "",
   });
+  
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchTripData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        // First check if trip data was passed from navigation state
+        if (location.state?.trip) {
+          console.log('Using trip data from navigation state:', location.state.trip);
+          setTripData(location.state.trip);
+          setLoading(false);
+          return;
+        }
+        
+        // If no state data, fetch from API
+        if (id) {
+          console.log('Fetching trip data from API for ID:', id);
+          const response = await userApi.getTripData(id);
+          
+          if (response.success && response.data) {
+            setTripData(response.data);
+          } else {
+            throw new Error('Trip not found');
+          }
+        } else {
+          throw new Error('No trip ID provided');
+        }
+      } catch (err) {
+        console.error('Error fetching trip data:', err);
+        setError(err.message || 'Failed to load trip data');
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchTripData();
+  }, [id, location.state]);
   const [seats, setSeats] = useState([]);
   const [selectedSeats, setSelectedSeats] = useState([]);
-  const navigate = useNavigate();
   // Simulated API fetch
   useEffect(() => {
     const seatList = [];
@@ -42,17 +87,69 @@ export default function BooktripData() {
   };
 
   const handleConfirmBooking = (tripDataId) => {
+    if (selectedSeats.length === 0) {
+      alert('Please select at least one seat');
+      return;
+    }
 
-    navigate(`/confirmbooking/${tripDataId}`, { state: { tripData, selectedSeats } });
-    // alert(`Booking confirmed for seats: ${selectedSeats.join(", ")}`);
+    // Calculate total price
+    const totalPrice = selectedSeats.length * tripData.price;
+
+    // Prepare booking data
+    const bookingData = {
+      tripId: tripDataId,
+      tripData: tripData,
+      selectedSeats: selectedSeats,
+      totalPrice: totalPrice,
+      seatCount: selectedSeats.length
+    };
+
+    navigate(`/confirmbooking`, { state: bookingData });
   };
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="booking-container">
+        <div style={{ textAlign: 'center', padding: '50px' }}>
+          <h2>Loading trip details...</h2>
+          <p>Please wait while we fetch the trip information.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="booking-container">
+        <div style={{ textAlign: 'center', padding: '50px' }}>
+          <h2 style={{ color: '#c62828' }}>Error Loading Trip</h2>
+          <p style={{ color: '#666' }}>{error}</p>
+          <button 
+            onClick={() => navigate('/')} 
+            style={{ 
+              padding: '10px 20px', 
+              backgroundColor: '#2196f3', 
+              color: 'white', 
+              border: 'none', 
+              borderRadius: '4px',
+              cursor: 'pointer'
+            }}
+          >
+            Back to Home
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="booking-container">
       {/* tripData Image */}
       {tripData && (
-        <div className="tripData-image">
-          <img src={tripData.image} height={508} width={735} alt="tripData" />
+        <div className="tripData-image" style={{display: "flex", justifyContent: "center", alignItems: "center"}}>
+          <img src={tripData.image ||"https://images.pexels.com/photos/325185/pexels-photo-325185.jpeg?auto=compress"} height={508} width={735} alt="tripData" />
         </div>
       )}
 

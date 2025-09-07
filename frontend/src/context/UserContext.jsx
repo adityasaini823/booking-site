@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useRef, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { getCurrentUser } from '../redux/slices/authSlice';
+import { userApi } from '../api/userApi';
 
 const UserContext = createContext();
 
@@ -28,7 +29,21 @@ export const UserProvider = ({ children }) => {
   useEffect(() => {
     if (token && !user && !hasInitializedRef.current && !loading) {
       hasInitializedRef.current = true;
-      dispatch(getCurrentUser());
+      // Try to get detailed profile data first, fallback to basic user data
+      const loadUserData = async () => {
+        try {
+          const profileResponse = await userApi.getUserProfile();
+          if (profileResponse.success && profileResponse.user) {
+            // Update Redux with detailed profile data
+            dispatch({ type: 'auth/getCurrentUser/fulfilled', payload: profileResponse.user });
+          }
+        } catch (error) {
+          console.log("Profile API failed, using basic user data:", error.message);
+          // Fallback to basic user data
+          dispatch(getCurrentUser());
+        }
+      };
+      loadUserData();
     }
   }, [dispatch, token, user, loading]);
 

@@ -31,11 +31,11 @@ export const register = async (req, res) => {
     await user.save();
 
 
-    const token = jwt.sign(
-      { userId: user._id, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" }
-    );
+      const token = jwt.sign(
+        { userId: user._id, role: user.role },
+        process.env.JWT_SECRET,
+        { expiresIn: "1d" }
+      );
 
     res.status(201).json({
       success: true,
@@ -86,6 +86,7 @@ export const login = async (req, res) => {
       jwtSecret,
       { expiresIn: "7d" }
     );
+    console.log("Token:", token);
 
     console.log("Login successful, sending response");
     return res.status(200).json({

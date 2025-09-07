@@ -10,6 +10,7 @@ export const loginUser = createAsyncThunk(
     try {
       console.log("Login Data:", credentials);
       const response = await axios.post(`${API_URL}/auth/login`, credentials);
+      console.log("Login Response:", response.data);
       localStorage.setItem('token', response.data.token);
       return response.data;
     } catch (error) {

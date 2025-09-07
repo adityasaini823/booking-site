@@ -4,8 +4,23 @@ import Trip from "../models/Trip.js";
 // CREATE BOOKING
 export const createBooking = async (req, res) => {
   try {
-    const { tripId, seats, paymentMethod } = req.body;
-    const userId = req.user.userId;
+    // console.log('Create booking request body:', req.body);
+    
+    const { 
+      tripId, 
+      passengerDetails, 
+      selectedSeats, 
+      totalPrice, 
+      paymentMethod, 
+      paymentDetails,
+      bookingDate,
+      status 
+    } = req.body;
+    
+    const userId = req.user._id;
+    console.log('Trip ID:', tripId);
+    console.log('User ID from auth:', userId);
+    console.log('Request user object:', req.user);
 
     // Get trip details
     const trip = await Trip.findById(tripId);
@@ -17,45 +32,50 @@ export const createBooking = async (req, res) => {
     }
 
     // Check seat availability
-    if (trip.availableSeats < seats.length) {
+    if (trip.availableSeats < selectedSeats.length) {
       return res.status(400).json({ 
         success: false, 
         message: "Not enough seats available" 
       });
     }
 
-    // Calculate total amount
-    const totalAmount = trip.price * seats.length;
-
     // Create booking
     const booking = new Booking({
       user: userId,
       trip: tripId,
-      seats,
-      totalAmount,
-      paymentMethod,
-      travelDate: trip.departureDate
+      seats: selectedSeats,
+      totalAmount: totalPrice,
+      paymentMethod: paymentMethod,
+      travelDate: trip.departureDate,
+      bookingDate: bookingDate || new Date(),
+      bookingStatus: status || 'confirmed',
+      paymentStatus: 'paid',
+      passengerDetails: passengerDetails,
+      paymentDetails: paymentDetails
     });
 
     await booking.save();
 
     // Update trip available seats
-    trip.availableSeats -= seats.length;
+    trip.availableSeats -= selectedSeats.length;
     await trip.save();
+
+    console.log('Booking created successfully:', booking);
 
     res.status(201).json({
       success: true,
       message: "Booking created successfully",
-      booking
+      data: booking
     });
   } catch (error) {
+    console.error('Booking creation error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
 // GET USER BOOKINGS
 export const getUserBookings = async (req, res) => {
   try {
-    const userId = req.user.userId;
+    const userId = req.user._id;
     
     const bookings = await Booking.find({ user: userId })
       .populate('trip', 'from to departureDate departureTime price busNumber operator')
@@ -74,6 +94,7 @@ export const getBookingById = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user.userId;
+   
 
     const booking = await Booking.findOne({ _id: id, user: userId })
       .populate('trip', 'from to departureDate departureTime price busNumber operator');

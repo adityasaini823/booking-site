@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Grid,
@@ -10,55 +10,164 @@ import {
   Chip,
   Rating,
   Divider,
+  CircularProgress,
+  Alert,
 } from "@mui/material";
 import EventSeatIcon from "@mui/icons-material/EventSeat";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import { useNavigate } from "react-router-dom";
+import userApi from "../../api/userApi";
+import img1 from "../../assets/travel1.jpg";
+import img2 from "../../assets/trvel2.jpg";
+import img3 from "../../assets/travel3.jpg";
 
-const trips = [
-  {
-    id: 1,
-    image:
-      "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?w=800&q=80",
-    title: "Atlanta → Miami",
-    duration: "2h 5min",
-    seats: 15,
-    date: "Dec 20, 2024",
-    price: 129,
-    originalPrice: null,
-    discount: null,
-    reviews: 156,
-    tag: "Popular",
-  },
-  {
-    id: 2,
-    image:
-      "https://images.unsplash.com/photo-1483683804023-6ccdb62f86ef?w=800&q=80",
-    title: "Chicago → Los Angeles",
-    duration: "5h 45min",
-    seats: 8,
-    date: "Dec 18, 2024",
-    price: 156,
-    reviews: 89,
-    tag: null,
-  },
-  {
-    id: 3,
-    image:
-      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800&q=80",
-    title: "New York → Boston",
-    duration: "4h 30min",
-    seats: 12,
-    date: "Dec 15, 2024",
-    price: 48,
-    reviews: 124,
-    tag: "Popular",
-  },
+
+
+
+// Random images for trips
+const tripImages = [
+  img1,
+  img2,
+  img3
 ];
+
+// Debug: Log the images to make sure they're imported correctly
+console.log('Trip images imported:', tripImages);
+
+// Function to get random image
+const getRandomImage = (tripId) => {
+  const index = tripId % tripImages.length;
+  const selectedImage = tripImages[index];
+  console.log('Trip ID:', tripId, 'Index:', index, 'Selected Image:', selectedImage);
+  return selectedImage;
+};
+
+// Function to calculate duration between departure and arrival
+const calculateDuration = (departureTime, arrivalTime) => {
+  if (!departureTime || !arrivalTime) return "N/A";
+  
+  const depTime = new Date(`2000-01-01T${departureTime}`);
+  const arrTime = new Date(`2000-01-01T${arrivalTime}`);
+  
+  // Handle overnight trips
+  if (arrTime < depTime) {
+    arrTime.setDate(arrTime.getDate() + 1);
+  }
+  
+  const diffMs = arrTime - depTime;
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+  
+  return `${diffHours}h ${diffMinutes}min`;
+};
+
+// Function to format date
+const formatDate = (dateString) => {
+  if (!dateString) return "N/A";
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'short', 
+    day: 'numeric' 
+  });
+};
 
 export default function Trips() {
   const navigate = useNavigate();
+  const [trips, setTrips] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Fetch trips from API
+  const fetchTrips = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('Fetching trips for home page...');
+      const response = await userApi.getAllTrips();
+      
+      if (response.success && response.data) {
+        // Transform API data to match component expectations
+        const transformedTrips = response.data.map(trip => ({
+          id: trip._id || trip.id,
+          title: `${trip.from} → ${trip.to}`,
+          duration: calculateDuration(trip.departureTime, trip.arrivalTime),
+          seats: trip.availableSeats || 0,
+          date: formatDate(trip.departureDate),
+          price: trip.price || 0,
+          reviews: Math.floor(Math.random() * 200) + 50, // Random reviews for demo
+          tag: trip.availableSeats > 10 ? "Available" : trip.availableSeats > 0 ? "Limited" : "Full",
+          // Original trip data for booking
+          originalTrip: trip
+        }));
+        
+        setTrips(transformedTrips);
+        console.log('Trips loaded for home page:', transformedTrips);
+      } else {
+        throw new Error('Invalid response format from server');
+      }
+    } catch (err) {
+      console.error('Error fetching trips:', err);
+      setError(err.message || 'Failed to load trips');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTrips();
+  }, []);
+
+  // Show loading state
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          backgroundColor: "#f8f9ff",
+          py: 6,
+          px: { xs: 2, md: 6 },
+          textAlign: "center",
+        }}
+      >
+        <Typography variant="h4" fontWeight="bold" mb={1}>
+          Available Trips
+        </Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
+          <CircularProgress />
+          <Typography variant="body1" sx={{ ml: 2 }}>
+            Loading trips...
+          </Typography>
+        </Box>
+      </Box>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <Box
+        sx={{
+          backgroundColor: "#f8f9ff",
+          py: 6,
+          px: { xs: 2, md: 6 },
+          textAlign: "center",
+        }}
+      >
+        <Typography variant="h4" fontWeight="bold" mb={1}>
+          Available Trips
+        </Typography>
+        <Alert severity="error" sx={{ maxWidth: 600, mx: 'auto', mb: 2 }}>
+          {error}
+        </Alert>
+        <Button variant="contained" onClick={fetchTrips}>
+          Try Again
+        </Button>
+      </Box>
+    );
+  }
+
   return (
     <Box
       sx={{
@@ -79,11 +188,17 @@ export default function Trips() {
 
       {/* Trips Grid */}
       <Grid container spacing={3} justifyContent="center">
-        {trips.map((trip) => (
-          <Grid item xs={12} sm={6} md={4} key={trip.id}>
+        {trips.length === 0 ? (
+          <Grid item xs={12}>
+            <Typography variant="h6" color="text.secondary">
+              No trips available at the moment. Check back later!
+            </Typography>
+          </Grid>
+        ) : (
+          trips.map((trip) => (
+            <Grid item xs={12} sm={6} md={4} key={trip.id}>
             <Card
               sx={{
-                boxShadow: "0 6px 20px rgba(0,0,0,0.1)",
                 borderRadius: "16px",
                 overflow: "hidden",
                 transition: "transform 0.3s ease",
@@ -94,8 +209,8 @@ export default function Trips() {
               <CardMedia
                 component="img"
                 height="160"
-                image={trip.image}
-                alt={trip.title}
+                image={getRandomImage(trip.id)}
+                alt="card image"
                 sx={{ objectFit: "cover" }}
               />
 
@@ -166,11 +281,11 @@ export default function Trips() {
                     )}
                   </Box>
 
-                  {/* Discount Badge */}
-                  {trip.discount && (
+                  {/* Availability Badge */}
+                  {trip.tag && (
                     <Chip
-                      label={trip.discount}
-                      color="success"
+                      label={trip.tag}
+                      color={trip.tag === "Available" ? "success" : trip.tag === "Limited" ? "warning" : "error"}
                       sx={{ fontWeight: "bold" }}
                     />
                   )}
@@ -179,25 +294,27 @@ export default function Trips() {
                 {/* Book Now Button */}
                 <Button
                   fullWidth
-                  onClick={() => navigate(`/booktrip/${trip.id}`, { state: { trip } })}
+                  onClick={() => navigate(`/booktrip/${trip.id}`, { state: { trip: trip.originalTrip } })}
                   variant="contained"
                   size="large"
+                  disabled={trip.seats === 0}
                   sx={{
-                    backgroundColor: "#1976d2",
+                    backgroundColor: trip.seats === 0 ? "#ccc" : "#1976d2",
                     textTransform: "none",
                     fontWeight: "bold",
                     py: 1,
                     "&:hover": {
-                      backgroundColor: "#1565c0",
+                      backgroundColor: trip.seats === 0 ? "#ccc" : "#1565c0",
                     },
                   }}
                 >
-                  Book Now
+                  {trip.seats === 0 ? "Sold Out" : "Book Now"}
                 </Button>
               </CardContent>
             </Card>
           </Grid>
-        ))}
+          ))
+        )}
       </Grid>
     </Box>
   );

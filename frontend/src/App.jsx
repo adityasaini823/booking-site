@@ -20,6 +20,7 @@ import MyBookings from "./pages/MyBookings";
 import Profile from "./pages/Profile";
 import UserDetails from "./pages/UserDetails";
 import ConfirmBooking from "./pages/ConfirmBooking";
+import TicketGenerated from "./pages/TicketGenerated";
 
 // Admin Pages
 import AdminPanel from "./pages/AdminPanel";
@@ -53,7 +54,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/confirmbooking/:tripId" element={
+        <Route path="/confirmbooking" element={
             <ProtectedRoute roles={["user", "admin"]}>
               <ConfirmBooking />
             </ProtectedRoute>
@@ -74,6 +75,12 @@ export default function App() {
         <Route path="/user-details" element={
             <ProtectedRoute roles={["user"]}>
               <UserDetails />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/ticket-generated" element={
+            <ProtectedRoute roles={["user", "admin"]}>
+              <TicketGenerated />
             </ProtectedRoute>
           }
         />

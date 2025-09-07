@@ -1,6 +1,22 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useUser } from "../context/UserContext";
+import userApi from "../api/userApi";
 
 export default function ConfirmBooking() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useUser();
+  // console.log('User data:', user);
+  // console.log('User name:', user?.name);
+  // console.log('User email:', user?.email);
+  // console.log('User ID:', user?._id);
+  const bookingState = location.state;
+  console.log(bookingState);
+  const  tripId  = bookingState.tripData._id;
+  bookingState.tripId = tripId;
+  bookingState.userId = user?._id;
+  // console.log(tripId);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -12,14 +28,42 @@ export default function ConfirmBooking() {
     cvv: ""
   });
 
-  const [bookingData] = useState({
-    route: "New York to Boston",
-    date: "2024-05-15",
-    time: "10:30 AM",
+  const [bookingData, setBookingData] = useState({
+    route: "Loading...",
+    date: "Loading...",
+    time: "Loading...",
     transport: "Flight",
-    seats: "E5, E6",
-    totalFare: "USD 96.00"
+    seats: "Loading...",
+    totalFare: "Loading..."
   });
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Auto-fill user data and set booking data
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: user.name || "",
+        email: user.email || "",
+        phone: user.phone || ""
+      }));
+    }
+
+    if (bookingState) {
+      const { tripData, selectedSeats, totalPrice } = bookingState;
+      
+      setBookingData({
+        route: `${tripData.from} → ${tripData.to}`,
+        date: tripData.departureDate ? new Date(tripData.departureDate).toLocaleDateString() : tripData.date,
+        time: tripData.departureTime || tripData.time,
+        transport: "Flight",
+        seats: selectedSeats.join(", "),
+        totalFare: `$${totalPrice.toFixed(2)}`
+      });
+    }
+  }, [user, bookingState]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -36,9 +80,71 @@ export default function ConfirmBooking() {
     }));
   };
 
-  const handleCompletePayment = () => {
-    console.log("Processing payment...", formData);
-    // Handle payment logic here
+  const handleCompletePayment = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      // Validate required fields
+      if (!formData.fullName || !formData.email || !formData.phone) {
+        alert('Please fill in all required personal details');
+        return;
+      }
+
+      if (formData.paymentMethod === 'card') {
+        if (!formData.cardNumber || !formData.cardholderName || !formData.expiryDate || !formData.cvv) {
+          alert('Please fill in all card details');
+          return;
+        }
+      }
+
+      // Prepare booking data for API
+      const bookingPayload = {
+        tripId: bookingState.tripId,
+        passengerDetails: {
+          name: formData.fullName,
+          email: formData.email,
+          phone: formData.phone
+        },
+        selectedSeats: bookingState.selectedSeats,
+        totalPrice: bookingState.totalPrice,
+        paymentMethod: formData.paymentMethod,
+        paymentDetails: {
+          cardNumber: formData.cardNumber,
+          cardholderName: formData.cardholderName,
+          expiryDate: formData.expiryDate,
+          cvv: formData.cvv
+        },
+        bookingDate: new Date().toISOString(),
+        status: 'confirmed'
+      };
+
+      console.log('Creating booking:', bookingPayload);
+
+      // Create booking via API
+      const response = await userApi.createBooking(bookingPayload);
+      
+      if (response.success) {
+        console.log('Booking created successfully:', response.data);
+        
+        // Navigate to ticket generated page with booking data
+        navigate('/ticket-generated', { 
+          state: { 
+            booking: response.data,
+            tripData: bookingState.tripData,
+            passengerDetails: formData
+          } 
+        });
+      } else {
+        throw new Error(response.message || 'Failed to create booking');
+      }
+
+    } catch (err) {
+      console.error('Booking error:', err);
+      setError(err.message || 'Failed to complete booking. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -287,6 +393,19 @@ export default function ConfirmBooking() {
       <div className="checkout-container">
         <h1 className="checkout-header">Checkout & Payment</h1>
         
+        {error && (
+          <div style={{ 
+            background: '#ffebee', 
+            color: '#c62828', 
+            padding: '12px', 
+            borderRadius: '4px', 
+            marginBottom: '20px',
+            border: '1px solid #ffcdd2'
+          }}>
+            {error}
+          </div>
+        )}
+        
         <div className="checkout-content">
           {/* Your Information Section */}
           <div className="section">
@@ -492,8 +611,16 @@ export default function ConfirmBooking() {
               </div>
             </div>
 
-            <button className="complete-payment-btn" onClick={handleCompletePayment}>
-              Complete Payment
+            <button 
+              className="complete-payment-btn" 
+              onClick={handleCompletePayment}
+              disabled={loading}
+              style={{ 
+                opacity: loading ? 0.7 : 1,
+                cursor: loading ? 'not-allowed' : 'pointer'
+              }}
+            >
+              {loading ? 'Processing...' : 'Complete Payment'}
             </button>
           </div>
         </div>
