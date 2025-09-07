@@ -110,7 +110,7 @@ export const adminApi = {
   // Get all bookings
   getAllBookings: async () => {
     try {
-      const response = await api.get('/admin/bookings');
+      const response = await api.get('/bookings/admin');
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to fetch bookings');

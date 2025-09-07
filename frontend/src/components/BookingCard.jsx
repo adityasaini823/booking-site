@@ -41,14 +41,13 @@ export default function BookingCard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Function to determine if booking is upcoming or past
   const isUpcoming = (travelDate) => {
     const today = new Date();
     const bookingDate = new Date(travelDate);
     return bookingDate >= today;
   };
 
-  // Function to format date
+ 
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     const date = new Date(dateString);
@@ -59,14 +58,14 @@ export default function BookingCard() {
     });
   };
 
-  // Function to format time
+
   const formatTime = (departureTime, arrivalTime) => {
     if (!departureTime) return "N/A";
     if (!arrivalTime) return departureTime; // Show only departure time if arrival time is missing
     return `${departureTime} - ${arrivalTime}`;
   };
 
-  // Function to transform API booking data
+
   const transformBookingData = (apiBookings) => {
     return apiBookings.map(booking => ({
       id: booking._id ? `#${booking._id.slice(-8).toUpperCase()}` : "N/A",
@@ -82,30 +81,19 @@ export default function BookingCard() {
     }));
   };
 
-  // Fetch user bookings from API
   const fetchUserBookings = async () => {
     try {
       setLoading(true);
       setError(null);
-      
-      console.log('Fetching user bookings...');
       const response = await userApi.getUserBookings();
       
       if (response.success && response.bookings) {
-        console.log('Bookings fetched:', response.bookings);
-        
-        // Transform API data
         const transformedBookings = transformBookingData(response.bookings);
-        
-        // Separate upcoming and past bookings
         const upcoming = transformedBookings.filter(booking => booking.status === "upcoming");
         const past = transformedBookings.filter(booking => booking.status === "past");
         
         setUpcomingBookings(upcoming);
         setPastBookings(past);
-        
-        console.log('Upcoming bookings:', upcoming);
-        console.log('Past bookings:', past);
       } else {
         throw new Error('Invalid response format from server');
       }
@@ -113,7 +101,7 @@ export default function BookingCard() {
       console.error('Error fetching user bookings:', err);
       setError(err.message || 'Failed to load bookings');
       
-      // Set empty arrays on error
+
       setUpcomingBookings([]);
       setPastBookings([]);
     } finally {
@@ -127,7 +115,7 @@ export default function BookingCard() {
 
   const renderBookingCard = (booking, isUpcoming) => (
     <div key={booking.id} className={`booking-card ${isUpcoming ? '' : 'past-booking-card'}`}>
-      {/* Header with Booking ID and Icon */}
+      
       <div className="booking-header">
         <div className="booking-id">Booking ID: {booking.id}</div>
         
@@ -136,32 +124,30 @@ export default function BookingCard() {
         </div>
       </div>
 
-      {/* Status Chip */}
+     
       <span className={`chip ${isUpcoming ? 'info' : 'success'}`}>
         {isUpcoming ? 'Upcoming' : 'Completed'}
       </span>
 
-      {/* Route */}
+   
       <div className="booking-detail">
         {booking.from} → {booking.to}
       </div>
 
-      {/* Date */}
+     
       <div className="booking-detail">
         <CalendarMonthIcon /> {booking.date}
       </div>
 
-      {/* Time */}
+     
       <div className="booking-detail">
         <AccessTimeIcon /> {booking.time}
       </div>
 
-      {/* Seats */}
       <div className="booking-detail">
         <EventSeatIcon /> Seats: {booking.seats}
       </div>
 
-      {/* Icon Section */}
       {!isUpcoming ? (
         <div className="bus-section">
           <div className="bus-icon-container">
@@ -222,20 +208,6 @@ export default function BookingCard() {
     <div className="booking-container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <h3 className="section-title">My Bookings</h3>
-        <button 
-          onClick={fetchUserBookings}
-          style={{ 
-            padding: '8px 16px', 
-            backgroundColor: '#2196f3', 
-            color: 'white', 
-            border: 'none', 
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '14px'
-          }}
-        >
-          🔄 Refresh
-        </button>
       </div>
       
       <h3 className="section-title">Upcoming Bookings</h3>

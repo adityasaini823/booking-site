@@ -106,8 +106,8 @@ export default function Navigation() {
         {/* Avatar */}
           {isAuthenticated ? (
            <Avatar
-           alt="Remy Sharp"
-           src="/static/images/avatar/1.jpg"
+           alt="Profile"
+           src={user?.avatar||"https://randomuser.me/api/portraits/men/32.jpg"}
            sx={{ width: 24, height: 24 }}
          />
           ) : (

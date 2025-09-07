@@ -83,7 +83,7 @@ export const getUserBookings = async (req, res) => {
 
     res.json({
       success: true,
-      bookings
+      bookings: bookings
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -162,11 +162,12 @@ export const getAllBookingsForAdmin = async (req, res) => {
   try {
     const bookings = await Booking.find()
       .populate('trip', 'from to departureDate departureTime price busNumber operator')
+      .populate('user', 'name email')
       .sort({ createdAt: -1 });
 
     res.json({
       success: true,
-      bookings
+      bookings: bookings
     });
   }catch (error) {
     res.status(500).json({ success: false, message: error.message });

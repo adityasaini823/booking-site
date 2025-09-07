@@ -59,6 +59,49 @@ export default function BookingDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Function to format date
+  const formatDate = (dateString) => {
+    if (!dateString) return "N/A";
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
+    });
+  };
+
+  // Function to transform API booking data
+  const transformBookingData = (apiBookings) => {
+    return apiBookings.map(booking => {
+      console.log('Processing booking:', booking);
+      console.log('Trip data:', booking.trip);
+      
+      // Handle missing from/to fields in trip
+      let tripRoute = "N/A";
+      if (booking.trip) {
+        if (booking.trip.from && booking.trip.to) {
+          tripRoute = `${booking.trip.from} → ${booking.trip.to}`;
+        } else {
+          // Fallback: use trip ID or show generic route
+          tripRoute = `Trip #${booking.trip._id ? booking.trip._id.slice(-6).toUpperCase() : 'N/A'}`;
+        }
+      }
+      
+      return {
+        id: booking._id ? `#${booking._id.slice(-8).toUpperCase()}` : "N/A",
+        user: booking.passengerDetails?.name || booking.user?.name || "N/A",
+        userEmail: booking.passengerDetails?.email || booking.user?.email || "N/A",
+        tripRoute: tripRoute,
+        date: formatDate(booking.travelDate),
+        seats: booking.seats ? booking.seats.join(", ") : "N/A",
+        status: booking.bookingStatus || "pending",
+        qrVerified: booking.paymentStatus === "paid", // Assume QR is verified if payment is paid
+        totalPrice: `$${booking.totalAmount ? booking.totalAmount.toFixed(2) : '0.00'}`,
+        originalBooking: booking // Keep original data for API calls
+      };
+    });
+  };
+
   // Fetch bookings data
   const fetchBookings = async () => {
     try {
@@ -68,58 +111,17 @@ export default function BookingDetails() {
       console.log('Fetching bookings from API...');
       const response = await adminApi.getAllBookings();
       
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 600));
-      
-      // Mock data - replace with real API call
-      const mockBookings = [
-        {
-          id: "B001",
-          user: "Alice Smith",
-          userEmail: "alice@example.com",
-          tripRoute: "London to Paris",
-          date: "2024-07-26",
-          seats: "A1, A2",
-          status: "confirmed",
-          qrVerified: true,
-          totalPrice: "$140.00"
-        },
-        {
-          id: "B002",
-          user: "Bob Johnson",
-          userEmail: "bob@example.com",
-          tripRoute: "Rome to Florence",
-          date: "2024-07-24",
-          seats: "C5",
-          status: "pending",
-          qrVerified: false,
-          totalPrice: "$45.00"
-        },
-        {
-          id: "B003",
-          user: "Charlie Brown",
-          userEmail: "charlie@example.com",
-          tripRoute: "Berlin to Munich",
-          date: "2024-07-30",
-          seats: "F12, F14, F15",
-          status: "confirmed",
-          qrVerified: true,
-          totalPrice: "$360.00"
-        },
-        {
-          id: "B004",
-          user: "Diana Prince",
-          userEmail: "diana@example.com",
-          tripRoute: "Madrid to Barcelona",
-          date: "2024-08-01",
-          seats: "B8",
-          status: "cancelled",
-          qrVerified: false,
-          totalPrice: "$85.00"
-        }
-      ];
-      
-      setBookings(mockBookings);
+      if (response.success && response.bookings) {
+        console.log('Bookings fetched:', response.bookings);
+        
+        // Transform API data
+        const transformedBookings = transformBookingData(response.bookings);
+        setBookings(transformedBookings);
+        
+        console.log('Transformed bookings:', transformedBookings);
+      } else {
+        throw new Error('Invalid response format from server');
+      }
     } catch (err) {
       console.error('Error fetching bookings:', err);
       setError(err.message || 'Failed to load bookings');
@@ -134,18 +136,28 @@ export default function BookingDetails() {
   const handleEditBooking = async (booking) => {
     try {
       console.log("Edit booking:", booking);
-      // In production, you would call: await adminApi.updateBookingStatus(booking.id, newStatus);
-      alert(`Booking ${booking.id} updated successfully!`);
+      // For now, just show booking details
+      alert(`Booking Details:\nID: ${booking.id}\nUser: ${booking.user}\nRoute: ${booking.tripRoute}\nStatus: ${booking.status}`);
     } catch (err) {
-      console.error('Error updating booking:', err);
-      alert('Failed to update booking. Please try again.');
+      console.error('Error viewing booking:', err);
+      alert('Failed to load booking details. Please try again.');
     }
   };
 
   const handleDeleteBooking = async (bookingId) => {
     if (window.confirm("Are you sure you want to delete this booking?")) {
       try {
-        // In production, you would call: await adminApi.deleteBooking(bookingId);
+        // Find the original booking ID from the transformed data
+        const booking = bookings.find(b => b.id === bookingId);
+        const originalBookingId = booking?.originalBooking?._id;
+        
+        if (!originalBookingId) {
+          throw new Error('Original booking ID not found');
+        }
+        
+        await adminApi.deleteBooking(originalBookingId);
+        
+        // Remove from local state
         setBookings(bookings.filter(booking => booking.id !== bookingId));
         alert(`Booking ${bookingId} deleted successfully!`);
       } catch (err) {
@@ -157,7 +169,17 @@ export default function BookingDetails() {
 
   const handleStatusUpdate = async (bookingId, newStatus) => {
     try {
-      // In production, you would call: await adminApi.updateBookingStatus(bookingId, newStatus);
+      // Find the original booking ID from the transformed data
+      const booking = bookings.find(b => b.id === bookingId);
+      const originalBookingId = booking?.originalBooking?._id;
+      
+      if (!originalBookingId) {
+        throw new Error('Original booking ID not found');
+      }
+      
+      await adminApi.updateBookingStatus(originalBookingId, newStatus);
+      
+      // Update local state
       setBookings(bookings.map(booking => 
         booking.id === bookingId ? { ...booking, status: newStatus } : booking
       ));
@@ -196,6 +218,13 @@ export default function BookingDetails() {
         <div className="section-header">
           <h3 className="section-title">Booking Management</h3>
           <div className="section-actions">
+            <button 
+              className="btn btn-outline"
+              onClick={fetchBookings}
+              style={{ marginRight: '8px' }}
+            >
+              🔄 Refresh
+            </button>
             <button className="btn btn-primary">
               All Bookings
             </button>
@@ -212,10 +241,11 @@ export default function BookingDetails() {
                 <th>Booking ID</th>
                 <th>User</th>
                 <th>Trip Route</th>
-                <th>Date</th>
+                <th>Travel Date</th>
                 <th>Seats</th>
                 <th>Total Price</th>
                 <th>Status</th>
+                <th>Payment</th>
                 <th>QR Verified</th>
                 <th>Actions</th>
               </tr>
@@ -237,6 +267,11 @@ export default function BookingDetails() {
                   <td>
                     <span className={`status-badge ${booking.status.toLowerCase()}`}>
                       {booking.status}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`status-badge ${booking.originalBooking?.paymentStatus === 'paid' ? 'success' : 'warning'}`}>
+                      {booking.originalBooking?.paymentStatus || 'pending'}
                     </span>
                   </td>
                   <td>
