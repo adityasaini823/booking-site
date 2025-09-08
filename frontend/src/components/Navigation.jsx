@@ -11,6 +11,8 @@ import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import { styled } from "@mui/material/styles";
 import Avatar from '@mui/material/Avatar';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 import FlightIcon from "../assets/flight.svg"
 const NavLinkStyled = styled(NavLink)(({ theme }) => ({
   color: "black",
@@ -47,7 +49,14 @@ export default function Navigation() {
     dispatch(logout());
     navigate("/");
   };
-
+  const [anchorEl, setAnchorEl] = React.useState(null);
+  const open = Boolean(anchorEl);
+  const handleClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
   const handleLogin = () => {
     navigate("/login");
   };
@@ -104,12 +113,32 @@ export default function Navigation() {
             )}
           </Box>
         {/* Avatar */}
+        
           {isAuthenticated ? (
+            <>
            <Avatar
            alt="Profile"
+           aria-controls={open ? 'basic-menu' : undefined}
+        aria-haspopup="true"
+        aria-expanded={open ? 'true' : undefined}
+        onClick={handleClick}
            src={user?.avatar||"https://randomuser.me/api/portraits/men/32.jpg"}
            sx={{ width: 24, height: 24 }}
          />
+         <Menu
+        id="basic-menu"
+        anchorEl={anchorEl}
+        open={open}
+        onClose={handleClose}
+        slotProps={{
+          list: {
+            'aria-labelledby': 'basic-button',
+          },
+        }}
+      >
+        <MenuItem onClick={handleLogout}>Logout</MenuItem>
+      </Menu>
+      </>
           ) : (
             <Button
               color="inherit"
