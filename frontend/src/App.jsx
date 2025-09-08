@@ -15,7 +15,6 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 
 // User Pages
-import TripDetails from "./pages/TripDetails";
 import BookTrip from "./pages/BookTrip";
 import MyBookings from "./pages/MyBookings";
 import Profile from "./pages/Profile";
@@ -25,8 +24,6 @@ import TicketGenerated from "./pages/TicketGenerated";
 
 // Admin Pages
 import AdminPanel from "./pages/AdminPanel";
-import AddTrip from "./pages/AddTrip";
-import ManageTrips from "./pages/ManageTrips";
 
 export default function App() {
   return (
@@ -43,13 +40,6 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
-        {/* User Protected Routes */}
-        <Route path="/trip/:id" element={
-            <ProtectedRoute roles={["user", "admin"]}>
-              <TripDetails />
-            </ProtectedRoute>
-          }
-        />
         <Route path="/booktrip/:id" element={
             <ProtectedRoute roles={["user", "admin"]}>
               <BookTrip />
@@ -87,22 +77,9 @@ export default function App() {
           }
         />
 
-        {/* Admin Protected Routes */}
         <Route path="/admin" element={
             <ProtectedRoute roles={["admin"]}>
               <AdminPanel />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/admin/add-trip" element={
-            <ProtectedRoute roles={["admin"]}>
-              <AddTrip />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/admin/manage-trips" element={
-            <ProtectedRoute roles={["admin"]}>
-              <ManageTrips />
             </ProtectedRoute>
           }
         />
