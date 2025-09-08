@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import connectDB from "./config/db.js";
+import { startCronJob } from "./services/cronService.js";
 
 // Import routes
 import authRoutes from "./routes/authRoutes.js";
@@ -39,4 +40,7 @@ app.get("/api/serverhealth", (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`HRMS Server running on port ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`HRMS Server running on port ${PORT}`);
+  startCronJob();
+});

@@ -73,11 +73,32 @@ const formatDate = (dateString) => {
   });
 };
 
-export default function Trips() {
+export default function Trips({ filters = { from: "", to: "", date: "" }, onClearFilters }) {
   const navigate = useNavigate();
-  const [trips, setTrips] = useState([]);
+  const [allTrips, setAllTrips] = useState([]);
+  const [filteredTrips, setFilteredTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Function to filter trips based on search criteria
+  const filterTrips = (trips, filters) => {
+    if (!filters || (!filters.from && !filters.to && !filters.date)) {
+      return trips; // Return all trips if no filters applied
+    }
+
+    return trips.filter(trip => {
+      const matchesFrom = !filters.from || 
+        trip.originalTrip.from.toLowerCase().includes(filters.from.toLowerCase());
+      
+      const matchesTo = !filters.to || 
+        trip.originalTrip.to.toLowerCase().includes(filters.to.toLowerCase());
+      
+      const matchesDate = !filters.date || 
+        trip.originalTrip.departureDate === filters.date;
+      
+      return matchesFrom && matchesTo && matchesDate;
+    });
+  };
 
   // Fetch trips from API
   const fetchTrips = async () => {
@@ -103,8 +124,8 @@ export default function Trips() {
           originalTrip: trip
         }));
         
-        setTrips(transformedTrips);
-        console.log('Trips loaded for home page:', transformedTrips);
+        setAllTrips(transformedTrips);
+        console.log('All trips loaded:', transformedTrips);
       } else {
         throw new Error('Invalid response format from server');
       }
@@ -119,6 +140,14 @@ export default function Trips() {
   useEffect(() => {
     fetchTrips();
   }, []);
+
+  // Apply filters wheneve filters prop changes
+  useEffect(() => {
+    console.log('Filters changed:', filters);
+    const filtered = filterTrips(allTrips, filters);
+    setFilteredTrips(filtered);
+    console.log('Filtered trips:', filtered);
+  }, [filters, allTrips]);
 
   // Show loading state
   if (loading) {
@@ -179,23 +208,50 @@ export default function Trips() {
     >
       {/* Section Heading */}
       <Typography variant="h4" fontWeight="bold" mb={1}>
-        Available Trips
+        {filteredTrips.length > 0 ? `${filteredTrips.length} Trip${filteredTrips.length !== 1 ? 's' : ''} Found` : 'Available Trips'}
       </Typography>
-      <Typography variant="body1" color="text.secondary" mb={4}>
-        Choose from our carefully selected destinations and enjoy a comfortable
-        journey.
+      <Typography variant="body1" color="text.secondary" mb={2}>
+        {filters.from || filters.to || filters.date ? 
+          `Showing results for ${filters.from ? `from ${filters.from}` : ''} ${filters.to ? `to ${filters.to}` : ''} ${filters.date ? `on ${new Date(filters.date).toLocaleDateString()}` : ''}` :
+          'Choose from our carefully selected destinations and enjoy a comfortable journey.'
+        }
       </Typography>
+      
+     
+      {(filters.from || filters.to || filters.date) && (
+        <Box mb={4}>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={onClearFilters}
+            sx={{
+              textTransform: 'none',
+              borderColor: '#1976d2',
+              color: '#1976d2',
+              '&:hover': {
+                borderColor: '#1565c0',
+                backgroundColor: 'rgba(25, 118, 210, 0.04)'
+              }
+            }}
+          >
+            Clear Filters
+          </Button>
+        </Box>
+      )}
 
       {/* Trips Grid */}
       <Grid container spacing={3} justifyContent="center">
-        {trips.length === 0 ? (
+        {filteredTrips.length === 0 ? (
           <Grid item xs={12}>
             <Typography variant="h6" color="text.secondary">
-              No trips available at the moment. Check back later!
+              {allTrips.length === 0 
+                ? "No trips available at the moment. Check back later!"
+                : "No trips found matching your search criteria. Try adjusting your filters."
+              }
             </Typography>
           </Grid>
         ) : (
-          trips.map((trip) => (
+          filteredTrips.map((trip) => (
             <Grid item xs={12} sm={6} md={4} key={trip.id}>
             <Card
               sx={{

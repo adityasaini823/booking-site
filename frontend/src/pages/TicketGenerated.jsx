@@ -14,11 +14,9 @@ export default function TicketGenerated() {
   
   // Debug logging
   console.log('TicketGenerated - Location state:', location.state);
-  console.log('TicketGenerated - Booking:', booking);
-  console.log('TicketGenerated - Trip data:', tripData);
-  console.log('TicketGenerated - Passenger details:', passengerDetails);
-  
-  // Use real data if available, otherwise fallback to demo data
+  console.log('TicketGenerated - Booking:', booking.seats);
+  console.log('TicketGenerated - Booking:', booking.totalAmount);
+
   const bookingData = booking ? {
     from: tripData?.from || "N/A",
     fromCity: tripData?.from || "N/A",
@@ -29,8 +27,8 @@ export default function TicketGenerated() {
     duration: tripData?.departureTime && tripData?.arrivalTime ? 
       calculateDuration(tripData.departureTime, tripData.arrivalTime) : "N/A",
     date: tripData?.departureDate ? new Date(tripData.departureDate).toLocaleDateString() : "N/A",
-    seats: booking.selectedSeats || [],
-    fare: booking.totalPrice || 0,
+    seats: booking.seats || [],
+    fare: booking.totalAmount || 0,
     bookingId: booking._id ? `#${booking._id.slice(-8).toUpperCase()}` : "#TXN789456",
     passengerName: passengerDetails?.fullName || "N/A",
     passengerEmail: passengerDetails?.email || "N/A",
@@ -55,7 +53,7 @@ export default function TicketGenerated() {
     bookingDate: new Date().toLocaleDateString(),
     status: "confirmed"
   };
-
+console.log('TicketGenerated - Booking data:', bookingData);
   // Function to calculate duration
   function calculateDuration(departureTime, arrivalTime) {
     if (!departureTime || !arrivalTime) return "N/A";
@@ -74,7 +72,7 @@ export default function TicketGenerated() {
     return `${diffHours}h ${diffMinutes}min`;
   }
 
-  // Download ticket as PDF
+  
   const downloadTicket = async () => {
     try {
       const element = ticketRef.current;
@@ -83,7 +81,7 @@ export default function TicketGenerated() {
         return;
       }
 
-      // Create canvas from the ticket element
+     
       const canvas = await html2canvas(element, {
         scale: 2,
         useCORS: true,
@@ -95,9 +93,8 @@ export default function TicketGenerated() {
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       
-      // Calculate dimensions to fit the ticket
-      const imgWidth = 210; // A4 width in mm
-      const pageHeight = 295; // A4 height in mm
+      const imgWidth = 210; 
+      const pageHeight = 295; 
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
       let heightLeft = imgHeight;
 
@@ -107,7 +104,6 @@ export default function TicketGenerated() {
       pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
       heightLeft -= pageHeight;
 
-      // Add new page if content is longer than one page
       while (heightLeft >= 0) {
         position = heightLeft - imgHeight;
         pdf.addPage();
@@ -115,7 +111,6 @@ export default function TicketGenerated() {
         heightLeft -= pageHeight;
       }
 
-      // Download the PDF
       const fileName = `ticket-${bookingData.bookingId}-${bookingData.passengerName.replace(/\s+/g, '-')}.pdf`;
       pdf.save(fileName);
       
@@ -363,11 +358,11 @@ export default function TicketGenerated() {
 
         <div className="fare">
           <span>Total Fare Paid</span>
-          <strong>${bookingData.totalAmount ? bookingData.totalAmount.toFixed(2) : '0.00'}</strong>
+          <strong>${bookingData.fare ? bookingData.fare.toFixed(2) : '0.00'}</strong>
         </div>
 
         {/* QR Code */}
-        <div className="qr code-section">
+        <div  style={{display: "flex", flexDirection: "column", alignItems: "center"}} className="qr code-section">
           <img style={{width: "120px", height: "120px"}} src={  qrCode} alt="QR Code" />
           <p>Scan this QR code at the boarding gate</p>
         </div>

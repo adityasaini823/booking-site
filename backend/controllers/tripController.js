@@ -1,8 +1,10 @@
 import Trip from "../models/Trip.js";
+
 //USER
 
 export const getAllTrips = async (req, res) => {
   try {
+    
     const trips = await Trip.find({ status: 'active' }).sort({ departureDate: 1 });
     res.json({ success: true, data: trips });
   } catch (err) {

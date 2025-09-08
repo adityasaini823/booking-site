@@ -89,8 +89,8 @@ export default function BookingCard() {
       
       if (response.success && response.bookings) {
         const transformedBookings = transformBookingData(response.bookings);
-        const upcoming = transformedBookings.filter(booking => booking.status === "upcoming");
-        const past = transformedBookings.filter(booking => booking.status === "past");
+        const upcoming = transformedBookings.filter(booking => booking.bookingStatus === "confirmed");
+        const past = transformedBookings.filter(booking => booking.bookingStatus === "completed");
         
         setUpcomingBookings(upcoming);
         setPastBookings(past);

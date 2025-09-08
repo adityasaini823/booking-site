@@ -192,17 +192,7 @@ export default function AdminDashboard() {
             border-left: 4px solid transparent;
           }
 
-          .stat-card.trips {
-            border-left-color: #2196f3;
-          }
-
-          .stat-card.bookings {
-            border-left-color: #4caf50;
-          }
-
-          .stat-card.departures {
-            border-left-color: #ff9800;
-          }
+          
 
           .stat-number {
             font-size: 32px;
@@ -561,15 +551,15 @@ export default function AdminDashboard() {
 
         
         <div className="stats-grid">
-          <div className="stat-card trips">
+          <div style={{display:"flex",flexDirection:"column", alignItems:"center"}} className="stat-card trips">
             <div className="stat-number">{dashboardStats.totalTrips}</div>
             <div className="stat-label">Total Trips</div>
           </div>
-          <div className="stat-card bookings">
+          <div style={{display:"flex",flexDirection:"column", alignItems:"center"}} className="stat-card bookings">
             <div className="stat-number">{dashboardStats.totalBookings}</div>
             <div className="stat-label">Total Bookings</div>
           </div>
-          <div className="stat-card departures">
+          <div style={{display:"flex",flexDirection:"column", alignItems:"center"}} className="stat-card departures">
             <div className="stat-number">{dashboardStats.upcomingDepartures}</div>
             <div className="stat-label">Upcoming Departures</div>
           </div>

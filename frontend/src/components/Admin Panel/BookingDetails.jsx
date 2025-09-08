@@ -218,13 +218,6 @@ export default function BookingDetails() {
         <div className="section-header">
           <h3 className="section-title">Booking Management</h3>
           <div className="section-actions">
-            <button 
-              className="btn btn-outline"
-              onClick={fetchBookings}
-              style={{ marginRight: '8px' }}
-            >
-              🔄 Refresh
-            </button>
             <button className="btn btn-primary">
               All Bookings
             </button>
@@ -247,7 +240,7 @@ export default function BookingDetails() {
                 <th>Status</th>
                 <th>Payment</th>
                 <th>QR Verified</th>
-                <th>Actions</th>
+                {/* <th>Actions</th> */}
               </tr>
             </thead>
             <tbody>
@@ -293,7 +286,7 @@ export default function BookingDetails() {
                           ✓
                         </button>
                       )}
-                      {booking.status === 'confirmed' && (
+                      {/* {booking.status === 'confirmed' && (
                         <button
                           className="action-btn edit"
                           onClick={() => handleStatusUpdate(booking.id, 'cancelled')}
@@ -302,8 +295,8 @@ export default function BookingDetails() {
                         >
                           ✕
                         </button>
-                      )}
-                      <button
+                      )} */}
+                      {/* <button
                         className="action-btn edit"
                         onClick={() => handleEditBooking(booking)}
                         title="Edit"
@@ -311,8 +304,8 @@ export default function BookingDetails() {
                         <svg viewBox="0 0 24 24" className="action-icon">
                           <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
                         </svg>
-                      </button>
-                      <button
+                      </button> */}
+                      {/* <button
                         className="action-btn delete"
                         onClick={() => handleDeleteBooking(booking.id)}
                         title="Delete"
@@ -320,7 +313,7 @@ export default function BookingDetails() {
                         <svg viewBox="0 0 24 24" className="action-icon">
                           <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
                         </svg>
-                      </button>
+                      </button> */}
                     </div>
                   </td>
                 </tr>
