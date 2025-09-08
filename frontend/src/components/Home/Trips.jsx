@@ -36,15 +36,23 @@ const tripImages = [
 // Debug: Log the images to make sure they're imported correctly
 console.log('Trip images imported:', tripImages);
 
-// Function to get random image
-const getRandomImage = (tripId) => {
-  const index = tripId % tripImages.length;
-  const selectedImage = tripImages[index];
-  console.log('Trip ID:', tripId, 'Index:', index, 'Selected Image:', selectedImage);
-  return selectedImage;
+const randomImageLinks = [
+  "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&h=600&fit=crop",
+  "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=800&h=600&fit=crop",
+  "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&h=600&fit=crop",
+  "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&h=600&fit=crop",
+  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop",
+  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800&h=600&fit=crop",
+  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop",
+  "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&h=600&fit=crop",
+  "https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd?w=800&h=600&fit=crop",
+  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&h=600&fit=crop",
+];
+
+const getRandomImageLink = () => {
+  return randomImageLinks[Math.floor(Math.random() * randomImageLinks.length)];
 };
 
-// Function to calculate duration between departure and arrival
 const calculateDuration = (departureTime, arrivalTime) => {
   if (!departureTime || !arrivalTime) return "N/A";
   
@@ -260,7 +268,7 @@ export default function Trips({ filters = { from: "", to: "", date: "" }, onClea
               <CardMedia
                 component="img"
                 height="160"
-                image={getRandomImage(trip.id)||"https://images.pexels.com/photos/325185/pexels-photo-325185.jpeg?auto=compress"}
+                image={getRandomImageLink()||"https://images.pexels.com/photos/325185/pexels-photo-325185.jpeg?auto=compress"}
                 alt="card image"
                 sx={{ objectFit: "cover" }}
               />
