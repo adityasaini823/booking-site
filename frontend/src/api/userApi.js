@@ -1,13 +1,11 @@
 import axios from 'axios';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+const API_URL = process.env.REACT_APP_API_URL;
 
-// Create axios instance with default config
 const api = axios.create({
   baseURL: API_URL,
 });
 
-// Add request interceptor to include auth token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -21,12 +19,10 @@ api.interceptors.request.use(
   }
 );
 
-// Add response interceptor to handle errors
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Token expired or invalid
       localStorage.removeItem('token');
       window.location.href = '/login';
     }
@@ -34,9 +30,7 @@ api.interceptors.response.use(
   }
 );
 
-// User profile API functions
 export const userApi = {
-  // Get current user profile
   getUserProfile: async () => {
     try {
         const token = localStorage.getItem('token');
@@ -50,7 +44,6 @@ export const userApi = {
     }
   },
 
-  // Update user profile
   updateUserProfile: async (profileData) => {
     try {
         const token = localStorage.getItem('token');
@@ -63,7 +56,6 @@ export const userApi = {
       throw new Error(error.response?.data?.message || 'Failed to update user profile');
     }
   },
-  // Get all trips
   getAllTrips: async () => {
     try {
       const response = await api.get('/trips');
@@ -81,7 +73,6 @@ export const userApi = {
       }
     },
 
-    // Create booking
     createBooking: async (bookingData) => {
       try {
         const response = await api.post('/bookings', bookingData);
@@ -91,7 +82,6 @@ export const userApi = {
       }
     },
 
-    // Get user bookings
     getUserBookings: async () => {
       try {
         const response = await api.get('/bookings');

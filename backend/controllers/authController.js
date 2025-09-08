@@ -16,11 +16,11 @@ export const register = async (req, res) => {
       });
     }
 
-    // Hash password
+   
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // Create user
+    
     const user = new User({
       name,
       email,
@@ -53,13 +53,12 @@ export const register = async (req, res) => {
   }
 };
 
-// LOGIN USER
+
 export const login = async (req, res) => {
   console.log("Login Data:", req.body);
   try {
     const { email, password } = req.body;
 
-    // Find user
     const user = await User.findOne({ email });
     console.log("User:", user);
     if (!user) {
@@ -79,8 +78,8 @@ export const login = async (req, res) => {
       });
     }
 
-    // Generate JWT
-    const jwtSecret = process.env.JWT_SECRET || 'fallback_secret_key_for_development';
+   
+    const jwtSecret = process.env.JWT_SECRET;
     const token = jwt.sign(
       { userId: user._id, role: user.role },
       jwtSecret,

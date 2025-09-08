@@ -29,7 +29,6 @@ export const updateUserProfile = async (req, res) => {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    // Only update fields that are provided and not empty
     if (reqData.name !== undefined && reqData.name.trim() !== '') {
       user.name = reqData.name.trim();
     }

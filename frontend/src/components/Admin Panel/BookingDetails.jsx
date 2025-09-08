@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { adminApi } from '../../api/adminApi';
 import { useToast } from '../../context/ToastContext';
 
-// Loading component
 const LoadingSpinner = () => (
   <div style={{ 
     display: 'flex', 
@@ -18,7 +17,6 @@ const LoadingSpinner = () => (
   </div>
 );
 
-// Error component
 const ErrorMessage = ({ message, onRetry }) => (
   <div style={{ 
     display: 'flex', 
@@ -61,7 +59,6 @@ export default function BookingDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Function to format date
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     const date = new Date(dateString);
@@ -72,19 +69,16 @@ export default function BookingDetails() {
     });
   };
 
-  // Function to transform API booking data
   const transformBookingData = (apiBookings) => {
     return apiBookings.map(booking => {
       console.log('Processing booking:', booking);
       console.log('Trip data:', booking.trip);
       
-      // Handle missing from/to fields in trip
       let tripRoute = "N/A";
       if (booking.trip) {
         if (booking.trip.from && booking.trip.to) {
           tripRoute = `${booking.trip.from} → ${booking.trip.to}`;
         } else {
-          // Fallback: use trip ID or show generic route
           tripRoute = `Trip #${booking.trip._id ? booking.trip._id.slice(-6).toUpperCase() : 'N/A'}`;
         }
       }
@@ -97,14 +91,13 @@ export default function BookingDetails() {
         date: formatDate(booking.travelDate),
         seats: booking.seats ? booking.seats.join(", ") : "N/A",
         status: booking.bookingStatus || "pending",
-        qrVerified: booking.paymentStatus === "paid", // Assume QR is verified if payment is paid
+        qrVerified: booking.paymentStatus === "paid", 
         totalPrice: `$${booking.totalAmount ? booking.totalAmount.toFixed(2) : '0.00'}`,
-        originalBooking: booking // Keep original data for API calls
+        originalBooking: booking 
       };
     });
   };
 
-  // Fetch bookings data
   const fetchBookings = async () => {
     try {
       setLoading(true);
@@ -116,7 +109,6 @@ export default function BookingDetails() {
       if (response.success && response.bookings) {
         console.log('Bookings fetched:', response.bookings);
         
-        // Transform API data
         const transformedBookings = transformBookingData(response.bookings);
         setBookings(transformedBookings);
         
@@ -138,7 +130,6 @@ export default function BookingDetails() {
   const handleEditBooking = async (booking) => {
     try {
       console.log("Edit booking:", booking);
-      // For now, just show booking details
       showInfo(`Booking Details: ID: ${booking.id}, User: ${booking.user}, Route: ${booking.tripRoute}, Status: ${booking.status}`);
     } catch (err) {
       console.error('Error viewing booking:', err);
@@ -149,7 +140,6 @@ export default function BookingDetails() {
   const handleDeleteBooking = async (bookingId) => {
     if (window.confirm("Are you sure you want to delete this booking?")) {
       try {
-        // Find the original booking ID from the transformed data
         const booking = bookings.find(b => b.id === bookingId);
         const originalBookingId = booking?.originalBooking?._id;
         
@@ -159,7 +149,6 @@ export default function BookingDetails() {
         
         await adminApi.deleteBooking(originalBookingId);
         
-        // Remove from local state
         setBookings(bookings.filter(booking => booking.id !== bookingId));
         showSuccess(`Booking deleted successfully!`);
       } catch (err) {
@@ -204,7 +193,6 @@ export default function BookingDetails() {
     );
   }
 
-  // Show error state
   if (error) {
     return (
       <div className="section">

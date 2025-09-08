@@ -2,7 +2,7 @@ import Trip from "../models/Trip.js";
 import Booking from "../models/Booking.js";
 import User from "../models/User.js";
 
-// Get dashboard statistics
+//  dashboard data
 export const getDashboardStats = async (req, res) => {
   try {
     const totalTrips = await Trip.countDocuments();
@@ -27,7 +27,7 @@ export const getDashboardStats = async (req, res) => {
   }
 };
 
-// Get all trips for admin
+// Get all trips 
 export const getAllTrips = async (req, res) => {
   try {
     const trips = await Trip.find().sort({ createdAt: -1 });
@@ -58,7 +58,6 @@ export const createTrip = async (req, res) => {
       description
     } = req.body;
 
-    // Validation for required fields
     const errors = [];
 
     if (!from || from.trim().length < 2) {
@@ -143,7 +142,6 @@ export const createTrip = async (req, res) => {
   } catch (error) {
     console.error('Error creating trip:', error);
     
-    // Handle Mongoose validation errors
     if (error.name === 'ValidationError') {
       const validationErrors = Object.values(error.errors).map(err => err.message);
       return res.status(400).json({
@@ -153,7 +151,6 @@ export const createTrip = async (req, res) => {
       });
     }
     
-    // Handle duplicate key errors
     if (error.code === 11000) {
       return res.status(400).json({
         success: false,
@@ -173,7 +170,6 @@ export const updateTrip = async (req, res) => {
     const { tripId } = req.params;
     const updateData = req.body;
 
-    // Check if trip exists
     const existingTrip = await Trip.findById(tripId);
     if (!existingTrip) {
       return res.status(404).json({
@@ -182,7 +178,6 @@ export const updateTrip = async (req, res) => {
       });
     }
 
-    // Validation for fields that are being updated
     const errors = [];
 
     if (updateData.from !== undefined) {
@@ -226,7 +221,6 @@ export const updateTrip = async (req, res) => {
       }
     }
 
-    // Time validation for same day trips
     if (updateData.departureDate && updateData.arrivalDate && 
         updateData.departureDate === updateData.arrivalDate && 
         updateData.departureTime && updateData.arrivalTime) {
@@ -235,7 +229,6 @@ export const updateTrip = async (req, res) => {
       }
     }
 
-    // Check for duplicate bus number on same date (excluding current trip)
     if (updateData.busNumber && updateData.departureDate) {
       const duplicateTrip = await Trip.findOne({
         _id: { $ne: tripId },
@@ -247,8 +240,6 @@ export const updateTrip = async (req, res) => {
         errors.push('Bus number is already assigned to another trip on the same date');
       }
     }
-
-    // If there are validation errors, return them
     if (errors.length > 0) {
       return res.status(400).json({
         success: false,
@@ -257,7 +248,6 @@ export const updateTrip = async (req, res) => {
       });
     }
 
-    // Prepare update data with proper formatting
     const formattedUpdateData = {};
     
     console.log('Update data received:', updateData);
@@ -280,7 +270,6 @@ export const updateTrip = async (req, res) => {
         existingAvailableSeats: existingTrip.availableSeats
       });
       
-      // Update available seats if total seats changed
       const currentBookedSeats = existingTrip.totalSeats - existingTrip.availableSeats;
       const newAvailableSeats = Math.max(0, newTotalSeats - currentBookedSeats);
       
@@ -289,12 +278,9 @@ export const updateTrip = async (req, res) => {
         newAvailableSeats,
         isValid: !isNaN(newAvailableSeats) && newAvailableSeats >= 0
       });
-      
-      // Ensure availableSeats is a valid number
       if (!isNaN(newAvailableSeats) && newAvailableSeats >= 0) {
         formattedUpdateData.availableSeats = newAvailableSeats;
       } else {
-        // Fallback: set available seats equal to total seats
         console.log('Using fallback: setting availableSeats to totalSeats');
         formattedUpdateData.availableSeats = newTotalSeats;
       }
@@ -316,7 +302,6 @@ export const updateTrip = async (req, res) => {
   } catch (error) {
     console.error('Error updating trip:', error);
     
-    // Handle Mongoose validation errors
     if (error.name === 'ValidationError') {
       const validationErrors = Object.values(error.errors).map(err => err.message);
       return res.status(400).json({
@@ -326,7 +311,6 @@ export const updateTrip = async (req, res) => {
       });
     }
     
-    // Handle duplicate key errors
     if (error.code === 11000) {
       return res.status(400).json({
         success: false,
@@ -345,7 +329,6 @@ export const deleteTrip = async (req, res) => {
   try {
     const { tripId } = req.params;
 
-    // Check if trip exists
     const existingTrip = await Trip.findById(tripId);
     if (!existingTrip) {
       return res.status(404).json({
@@ -388,7 +371,7 @@ export const getTripData = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
-// Get all bookings for admin
+// Get all bookings 
 export const getAllBookings = async (req, res) => {
   try {
     const bookings = await Booking.find()
@@ -408,7 +391,7 @@ export const getAllBookings = async (req, res) => {
   }
 };
 
-// Get all users for admin
+// Get all users
 export const getAllUsers = async (req, res) => {
   try {
     const users = await User.find().select('-password').sort({ createdAt: -1 });

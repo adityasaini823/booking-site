@@ -36,7 +36,6 @@ export default function HeroFilter({ onSearch }) {
         alignItems: "center",
       }}
     >
-      {/* Heading */}
       <Typography
         variant="h4"
         sx={{ fontWeight: "bold", textAlign: "center", mb: 1 }}
@@ -51,7 +50,6 @@ export default function HeroFilter({ onSearch }) {
         Discover best seats and book with ease
       </Typography>
 
-      {/* Search Card */}
       <Card
         sx={{
           display: "flex",
@@ -66,7 +64,6 @@ export default function HeroFilter({ onSearch }) {
           justifyContent: "center",
         }}
       >
-        {/* From Input */}
         <TextField
           name="from"
           label="From"
@@ -84,7 +81,6 @@ export default function HeroFilter({ onSearch }) {
           }}
         />
 
-        {/* To Input */}
         <TextField
           name="to"
           label="To"
@@ -102,7 +98,6 @@ export default function HeroFilter({ onSearch }) {
           }}
         />
 
-        {/* Date Input */}
         <TextField
           name="date"
           label="Date"
@@ -123,7 +118,6 @@ export default function HeroFilter({ onSearch }) {
           }}
         />
 
-        {/* Search Button */}
         <Button
           variant="contained"
           size="large"

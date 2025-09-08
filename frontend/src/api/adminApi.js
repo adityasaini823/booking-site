@@ -2,12 +2,10 @@ import axios from 'axios';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
-// Create axios instance with default config
 const api = axios.create({
   baseURL: API_URL,
 });
 
-// Add request interceptor to include auth token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -21,7 +19,6 @@ api.interceptors.request.use(
   }
 );
 
-// Add response interceptor to handle errors
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -34,9 +31,7 @@ api.interceptors.response.use(
   }
 );
 
-// Admin API functions
 export const adminApi = {
-  // Get dashboard statistics
   getDashboardStats: async () => {
     try {
       const response = await api.get('/admin/dashboard/stats');
@@ -46,7 +41,6 @@ export const adminApi = {
     }
   },
 
-  // Get all trips
   getAllTrips: async () => {
     try {
       const response = await api.get('/admin/trips');
@@ -55,8 +49,6 @@ export const adminApi = {
       throw new Error(error.response?.data?.message || 'Failed to fetch trips');
     }
   },
-
-  // Create new trip
   createTrip: async (tripData) => {
     try {
         
@@ -67,7 +59,6 @@ export const adminApi = {
     }
   },
 
-  // Get trip by ID
   getTripById: async (tripId) => {
     try {
       const response = await api.get(`/admin/trips/${tripId}`);
@@ -77,7 +68,6 @@ export const adminApi = {
     }
   },
 
-  // Create new trip
   createTrip: async (tripData) => {
     try {
       const response = await api.post('/admin/trips', tripData);
@@ -87,7 +77,6 @@ export const adminApi = {
     }
   },
 
-  // Update trip
   updateTrip: async (tripId, tripData) => {
     try {
       const response = await api.put(`/admin/trips/${tripId}`, tripData);
@@ -97,7 +86,6 @@ export const adminApi = {
     }
   },
 
-  // Delete trip
   deleteTrip: async (tripId) => {
     try {
       const response = await api.delete(`/admin/trips/${tripId}`);
@@ -107,7 +95,6 @@ export const adminApi = {
     }
   },
 
-  // Get all bookings
   getAllBookings: async () => {
     try {
       const response = await api.get('/bookings/admin');
@@ -117,7 +104,6 @@ export const adminApi = {
     }
   },
 
-  // Get booking by ID
   getBookingById: async (bookingId) => {
     try {
       const response = await api.get(`/admin/bookings/${bookingId}`);
@@ -127,7 +113,6 @@ export const adminApi = {
     }
   },
 
-  // Update booking status
   updateBookingStatus: async (bookingId, status) => {
     try {
       const response = await api.put(`/admin/bookings/${bookingId}/status`, { status });
@@ -137,7 +122,6 @@ export const adminApi = {
     }
   },
 
-  // Delete booking
   deleteBooking: async (bookingId) => {
     try {
       const response = await api.delete(`/admin/bookings/${bookingId}`);
@@ -147,7 +131,6 @@ export const adminApi = {
     }
   },
 
-  // Get all users
   getAllUsers: async () => {
     try {
       const response = await api.get('/admin/users');

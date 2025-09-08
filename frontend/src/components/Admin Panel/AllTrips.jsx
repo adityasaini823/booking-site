@@ -170,11 +170,10 @@ export default function AllTrips() {
     }
   };
 
-  // Comprehensive validation function
+  
   const validateTripData = (tripData) => {
     const errors = [];
 
-    // Required field validation
     if (!tripData.from || tripData.from.trim().length === 0) {
       errors.push('Departure location is required');
     }
@@ -206,12 +205,10 @@ export default function AllTrips() {
       errors.push('Operator name is required');
     }
 
-    // Location validation
     if (tripData.from && tripData.to && tripData.from.trim().toLowerCase() === tripData.to.trim().toLowerCase()) {
       errors.push('Departure and arrival locations cannot be the same');
     }
 
-    // Date and time validation
     if (tripData.departureDate && tripData.arrivalDate) {
       const departureDate = new Date(tripData.departureDate);
       const arrivalDate = new Date(tripData.arrivalDate);
@@ -220,7 +217,6 @@ export default function AllTrips() {
         errors.push('Arrival date cannot be before departure date');
       }
       
-      // If same date, check time
       if (arrivalDate.toDateString() === departureDate.toDateString() && tripData.departureTime && tripData.arrivalTime) {
         const departureTime = tripData.departureTime;
         const arrivalTime = tripData.arrivalTime;
@@ -231,18 +227,16 @@ export default function AllTrips() {
       }
     }
 
-    // Future date validation
     if (tripData.departureDate) {
       const departureDate = new Date(tripData.departureDate);
       const today = new Date();
-      today.setHours(0, 0, 0, 0); // Reset time to start of day
+      today.setHours(0, 0, 0, 0); 
       
       if (departureDate < today) {
         errors.push('Departure date cannot be in the past');
       }
     }
 
-    // Price validation
     if (tripData.price) {
       const price = parseFloat(tripData.price);
       if (isNaN(price)) {
@@ -256,7 +250,6 @@ export default function AllTrips() {
       }
     }
 
-    // Seats validation
     if (tripData.totalSeats) {
       const seats = parseInt(tripData.totalSeats);
       if (isNaN(seats)) {
@@ -268,7 +261,6 @@ export default function AllTrips() {
       }
     }
 
-    // String length validation
     if (tripData.from && tripData.from.trim().length < 2) {
       errors.push('Departure location must be at least 2 characters');
     }
@@ -282,7 +274,6 @@ export default function AllTrips() {
       errors.push('Operator name must be at least 2 characters');
     }
 
-    // Time format validation
     if (tripData.departureTime && !/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(tripData.departureTime)) {
       errors.push('Departure time must be in HH:MM format (e.g., 14:30)');
     }
@@ -317,14 +308,12 @@ export default function AllTrips() {
     try {
       console.log("Adding new trip:", newTrip);
       
-      // Run comprehensive validation
       const validationErrors = validateTripData(newTrip);
       if (validationErrors.length > 0) {
-        showError(validationErrors[0]); // Show first error
+        showError(validationErrors[0]); 
         return;
       }
       
-      // Additional data type validation
       const price = parseFloat(newTrip.price);
       const totalSeats = parseInt(newTrip.totalSeats);
       
@@ -346,7 +335,7 @@ export default function AllTrips() {
         arrivalTime: newTrip.arrivalTime,
         price: price,
         totalSeats: totalSeats,
-        availableSeats: totalSeats, // Initially all seats are available
+        availableSeats: totalSeats,
         busNumber: newTrip.busNumber.trim(),
         operator: newTrip.operator.trim(),
         description: newTrip.description || '',
@@ -390,7 +379,6 @@ export default function AllTrips() {
         } else if (err.response.data.error) {
           showError(err.response.data.error);
         } else {
-          // Fallback: try to extract any error message from the response
           const errorMsg = err.response.data.message || err.response.data.error || err.message || 'Unknown error';
           showError(`Failed to add trip: ${errorMsg}`);
         }
@@ -407,7 +395,6 @@ export default function AllTrips() {
       [name]: value
     }));
     
-    // Real-time validation
     const errors = validateField(name, value);
     setFieldErrors(prev => ({
       ...prev,
@@ -415,7 +402,6 @@ export default function AllTrips() {
     }));
   };
 
-  // Real-time validation for individual fields
   const validateField = (fieldName, value) => {
     const errors = [];
     
@@ -470,14 +456,12 @@ export default function AllTrips() {
   const handleUpdateTrip = async () => {
     try {
       
-      // Run comprehensive validation
       const validationErrors = validateTripData(newTrip);
       if (validationErrors.length > 0) {
-        showError(validationErrors[0]); // Show first error
+        showError(validationErrors[0]); 
         return;
       }
       
-      // Additional data type validation
       const price = parseFloat(newTrip.price);
       const totalSeats = parseInt(newTrip.totalSeats);
       
@@ -532,10 +516,8 @@ export default function AllTrips() {
     } catch (err) {
       console.error('Error updating trip:', err);
       
-      // Handle validation errors from backend
       if (err.response && err.response.data) {
         
-        // Check for different error formats
         if (err.response.data.errors && Array.isArray(err.response.data.errors)) {
          
           const errorMessages = err.response.data.errors.join(', ');

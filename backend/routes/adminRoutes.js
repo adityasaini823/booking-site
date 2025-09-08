@@ -15,7 +15,7 @@ import { protect, isAdmin } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-// All admin routes require authentication and admin role
+
 router.use(protect);
 router.use(isAdmin);
 

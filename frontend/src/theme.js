@@ -3,7 +3,6 @@ import { createTheme } from '@mui/material/styles';
 const theme = createTheme({
   typography: {
     fontFamily: '"Montserrat", sans-serif',
-    // You can also customize specific typography variants
     h1: {
       fontFamily: '"Montserrat", sans-serif',
     },

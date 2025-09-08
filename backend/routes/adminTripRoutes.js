@@ -9,7 +9,6 @@ import { protect, isAdmin } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-// Trip management routes (Admin only)
 router.post("/", protect, isAdmin, createTrip);
 router.get("/", protect, isAdmin, getTripsForAdmin);
 router.put("/:id", protect, isAdmin, updateTrip);

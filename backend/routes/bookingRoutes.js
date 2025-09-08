@@ -14,7 +14,7 @@ router.use(protect);
 
 router.post("/", createBooking);
 router.get("/", getUserBookings);
-router.get("/admin", isAdmin, getAllBookingsForAdmin); // Admin route to get all bookings
+router.get("/admin", isAdmin, getAllBookingsForAdmin);
 router.get("/:id", getBookingById);
 router.put("/:id/cancel", cancelBooking);
 

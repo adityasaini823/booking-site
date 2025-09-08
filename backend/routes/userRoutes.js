@@ -5,11 +5,10 @@ import { protect } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-// Public routes (no authentication required)
-router.get("/", getAllTrips);           // Browse all trips
-router.get("/:id", getTripById);        // Get single trip details
 
-// Protected user routes
+router.get("/", getAllTrips);          
+router.get("/:id", getTripById);
+
 router.get("/profile/me", protect, getUserProfile);
 router.put("/profile/me", protect, updateUserProfile);
 

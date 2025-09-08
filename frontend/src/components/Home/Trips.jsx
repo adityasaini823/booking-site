@@ -18,6 +18,7 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import { useNavigate } from "react-router-dom";
 import userApi from "../../api/userApi";
+import { useUser } from "../../context/UserContext";
 import img1 from "../../assets/travel1.jpg";
 import img2 from "../../assets/trvel2.jpg";
 import img3 from "../../assets/travel3.jpg";
@@ -75,15 +76,15 @@ const formatDate = (dateString) => {
 
 export default function Trips({ filters = { from: "", to: "", date: "" }, onClearFilters }) {
   const navigate = useNavigate();
+  const { isAuthenticated } = useUser();
   const [allTrips, setAllTrips] = useState([]);
   const [filteredTrips, setFilteredTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Function to filter trips based on search criteria
   const filterTrips = (trips, filters) => {
     if (!filters || (!filters.from && !filters.to && !filters.date)) {
-      return trips; // Return all trips if no filters applied
+      return trips; 
     }
 
     return trips.filter(trip => {
@@ -100,7 +101,7 @@ export default function Trips({ filters = { from: "", to: "", date: "" }, onClea
     });
   };
 
-  // Fetch trips from API
+  
   const fetchTrips = async () => {
     try {
       setLoading(true);
@@ -110,7 +111,6 @@ export default function Trips({ filters = { from: "", to: "", date: "" }, onClea
       const response = await userApi.getAllTrips();
       
       if (response.success && response.data) {
-        // Transform API data to match component expectations
         const transformedTrips = response.data.map(trip => ({
           id: trip._id || trip.id,
           title: `${trip.from} → ${trip.to}`,
@@ -118,9 +118,9 @@ export default function Trips({ filters = { from: "", to: "", date: "" }, onClea
           seats: trip.availableSeats || 0,
           date: formatDate(trip.departureDate),
           price: trip.price || 0,
-          reviews: Math.floor(Math.random() * 200) + 50, // Random reviews for demo
+          reviews: Math.floor(Math.random() * 200) + 50, 
           tag: trip.availableSeats > 10 ? "Available" : trip.availableSeats > 0 ? "Limited" : "Full",
-          // Original trip data for booking
+         
           originalTrip: trip
         }));
         
@@ -138,10 +138,10 @@ export default function Trips({ filters = { from: "", to: "", date: "" }, onClea
   };
 
   useEffect(() => {
+    
     fetchTrips();
   }, []);
 
-  // Apply filters wheneve filters prop changes
   useEffect(() => {
     console.log('Filters changed:', filters);
     const filtered = filterTrips(allTrips, filters);
@@ -149,7 +149,6 @@ export default function Trips({ filters = { from: "", to: "", date: "" }, onClea
     console.log('Filtered trips:', filtered);
   }, [filters, allTrips]);
 
-  // Show loading state
   if (loading) {
     return (
       <Box
@@ -173,7 +172,6 @@ export default function Trips({ filters = { from: "", to: "", date: "" }, onClea
     );
   }
 
-  // Show error state
   if (error) {
     return (
       <Box
@@ -206,7 +204,6 @@ export default function Trips({ filters = { from: "", to: "", date: "" }, onClea
         textAlign: "center",
       }}
     >
-      {/* Section Heading */}
       <Typography variant="h4" fontWeight="bold" mb={1}>
         {filteredTrips.length > 0 ? `${filteredTrips.length} Trip${filteredTrips.length !== 1 ? 's' : ''} Found` : 'Available Trips'}
       </Typography>
@@ -239,7 +236,6 @@ export default function Trips({ filters = { from: "", to: "", date: "" }, onClea
         </Box>
       )}
 
-      {/* Trips Grid */}
       <Grid container spacing={3} justifyContent="center">
         {filteredTrips.length === 0 ? (
           <Grid item xs={12}>
@@ -261,18 +257,15 @@ export default function Trips({ filters = { from: "", to: "", date: "" }, onClea
                 "&:hover": { transform: "translateY(-5px)" },
               }}
             >
-              {/* Image */}
               <CardMedia
                 component="img"
                 height="160"
-                image={getRandomImage(trip.id)}
+                image={getRandomImage(trip.id)||"https://images.pexels.com/photos/325185/pexels-photo-325185.jpeg?auto=compress"}
                 alt="card image"
                 sx={{ objectFit: "cover" }}
               />
 
-              {/* Content */}
               <CardContent>
-                {/* Reviews */}
                 <Box
                   sx={{
                     display: "flex",
@@ -347,10 +340,9 @@ export default function Trips({ filters = { from: "", to: "", date: "" }, onClea
                   )}
                 </Box>
 
-                {/* Book Now Button */}
                 <Button
                   fullWidth
-                  onClick={() => navigate(`/booktrip/${trip.id}`, { state: { trip: trip.originalTrip } })}
+                  onClick={isAuthenticated ? () => navigate(`/booktrip/${trip.id}`, { state: { trip: trip.originalTrip } }) : () => navigate("/login")}
                   variant="contained"
                   size="large"
                   disabled={trip.seats === 0}

@@ -1,6 +1,5 @@
 import Trip from "../models/Trip.js";
 
-//USER
 
 export const getAllTrips = async (req, res) => {
   try {
@@ -11,7 +10,7 @@ export const getAllTrips = async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 };
-// GET SINGLE TRIP (Public)
+
 export const getTripById = async (req, res) => {
   try {
     const trip = await Trip.findById(req.params.id);
@@ -24,8 +23,6 @@ export const getTripById = async (req, res) => {
   }
 };
 
-
-// (Admin only) functions
 export const createTrip = async (req, res) => {
   try {
     const newTrip = new Trip(req.body);

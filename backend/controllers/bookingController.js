@@ -1,7 +1,7 @@
 import Booking from "../models/Booking.js";
 import Trip from "../models/Trip.js";
 
-// CREATE BOOKING
+
 export const createBooking = async (req, res) => {
   try {
     // console.log('Create booking request body:', req.body);
@@ -18,11 +18,7 @@ export const createBooking = async (req, res) => {
     } = req.body;
     
     const userId = req.user._id;
-    console.log('Trip ID:', tripId);
-    console.log('User ID from auth:', userId);
-    console.log('Request user object:', req.user);
 
-    // Get trip details
     const trip = await Trip.findById(tripId);
     if (!trip) {
       return res.status(404).json({ 
@@ -31,7 +27,6 @@ export const createBooking = async (req, res) => {
       });
     }
 
-    // Check seat availability
     if (trip.availableSeats < selectedSeats.length) {
       return res.status(400).json({ 
         success: false, 
@@ -39,7 +34,6 @@ export const createBooking = async (req, res) => {
       });
     }
 
-    // Create booking
     const booking = new Booking({
       user: userId,
       trip: tripId,
@@ -56,7 +50,6 @@ export const createBooking = async (req, res) => {
 
     await booking.save();
 
-    // Update trip available seats
     trip.availableSeats -= selectedSeats.length;
     await trip.save();
 
@@ -72,7 +65,6 @@ export const createBooking = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
-// GET USER BOOKINGS
 export const getUserBookings = async (req, res) => {
   try {
     const userId = req.user._id;
@@ -89,7 +81,6 @@ export const getUserBookings = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
-// GET SINGLE BOOKING
 export const getBookingById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -114,7 +105,6 @@ export const getBookingById = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
-// CANCEL BOOKING
 export const cancelBooking = async (req, res) => {
   try {
     const { id } = req.params;
@@ -137,12 +127,12 @@ export const cancelBooking = async (req, res) => {
       });
     }
 
-    // Update booking status
+ 
     booking.bookingStatus = 'cancelled';
     booking.paymentStatus = 'refunded';
     await booking.save();
 
-    // Update trip available seats
+   
     const trip = booking.trip;
     trip.availableSeats += booking.seats.length;
     await trip.save();
@@ -157,7 +147,7 @@ export const cancelBooking = async (req, res) => {
 };
 
 
-//Admin booking management
+
 export const getAllBookingsForAdmin = async (req, res) => {
   try {
     const bookings = await Booking.find()
