@@ -76,7 +76,9 @@ export const userApi = {
   },
   getAllTrips: async () => {
     try {
-      const response = await api.get('/trips');
+      const token = localStorage.getItem('token');
+      const endpoint = token ? '/trips/available' : '/trips';
+      const response = await api.get(endpoint);
       return response.data;
     } catch (error) {
       throw new Error(error.response?.data?.message || 'Failed to fetch all trips');

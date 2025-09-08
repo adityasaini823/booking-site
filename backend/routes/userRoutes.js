@@ -7,7 +7,8 @@ import upload from "../config/multer.js";
 const router = express.Router();
 
 
-router.get("/", getAllTrips);          
+router.get("/", getAllTrips);
+router.get("/available", protect, getAllTrips);          
 router.get("/:id", getTripById);
 
 router.get("/profile/me", protect, getUserProfile);
