@@ -27,7 +27,7 @@ export default function BooktripData() {
         setLoading(true);
         setError(null);
         
-        // First check if trip data was passed from navigation state
+       
         if (location.state?.trip) {
           console.log('Using trip data from navigation state:', location.state.trip);
           setTripData(location.state.trip);
@@ -35,7 +35,7 @@ export default function BooktripData() {
           return;
         }
         
-        // If no state data, fetch from API
+        
         if (id) {
           console.log('Fetching trip data from API for ID:', id);
           const response = await userApi.getTripData(id);
@@ -75,10 +75,8 @@ export default function BooktripData() {
   const handleSeatClick = (seatId) => {
     const seat = seats.find((s) => s.id === seatId);
 
-    // Prevent selecting booked seats
     if (seat.booked) return;
 
-    // Toggle selection
     setSelectedSeats((prev) =>
       prev.includes(seatId)
         ? prev.filter((id) => id !== seatId)
@@ -92,10 +90,8 @@ export default function BooktripData() {
       return;
     }
 
-    // Calculate total price
     const totalPrice = selectedSeats.length * tripData.price;
 
-    // Prepare booking data
     const bookingData = {
       tripId: tripDataId,
       tripData: tripData,
@@ -107,7 +103,6 @@ export default function BooktripData() {
     navigate(`/confirmbooking`, { state: bookingData });
   };
 
-  // Show loading state
   if (loading) {
     return (
       <div className="booking-container">
@@ -119,7 +114,6 @@ export default function BooktripData() {
     );
   }
 
-  // Show error state
   if (error) {
     return (
       <div className="booking-container">
@@ -146,14 +140,13 @@ export default function BooktripData() {
 
   return (
     <div className="booking-container">
-      {/* tripData Image */}
+  
       {tripData && (
         <div className="tripData-image" style={{display: "flex", justifyContent: "center", alignItems: "center"}}>
           <img src={tripData.image ||"https://images.pexels.com/photos/325185/pexels-photo-325185.jpeg?auto=compress"} height={508} width={735} alt="tripData" />
         </div>
       )}
 
-      {/* tripData Details */}
       {tripData && (
         <div className="tripData-details">
           <div className="detail-row">
@@ -184,7 +177,6 @@ export default function BooktripData() {
         </div>
       )}
 
-      {/* Seat Selection */}
       <div className="seat-section">
         <h3>Select Your Seat</h3>
         <div className="seats-grid">
@@ -201,7 +193,6 @@ export default function BooktripData() {
           ))}
         </div>
 
-        {/* Seat Legends */}
         <div className="seat-legend">
           <span className="legend available"></span> Available
           <span className="legend booked"></span> Booked
@@ -209,7 +200,6 @@ export default function BooktripData() {
         </div>
       </div>
 
-      {/* Selected Seats */}
       {selectedSeats.length > 0 && (
         <div className="selected-seats">
           <h4>Selected Seats</h4>
@@ -217,7 +207,6 @@ export default function BooktripData() {
         </div>
       )}
 
-      {/* Confirm Button */}
       <div className="confirm-btn-container">
         <button onClick={() =>  handleConfirmBooking(tripData?.id)} className="confirm-btn">
           Confirm Booking
