@@ -16,13 +16,16 @@ dotenv.config();
 const app = express();
 
 // Middlewares
-app.use(cors(
-  {
-    origin: "*",
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "*",
     credentials: true,
-  }
-));
+  })
+);
 app.use(express.json());
+
+const uploadPath = process.env.UPLOAD_PATH || "uploads/profiles";
+app.use("/uploads", express.static("uploads"));
 
 // Connect to database
 connectDB();
@@ -34,9 +37,9 @@ app.use("/api/bookings", bookingRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/admin/trips", adminTripRoutes);
 
-// Health check 
+
 app.get("/api/serverhealth", (req, res) => {
-  res.json({ success: true, message: "HRMS API is running" });
+  res.json({ success: true, message: " API is running" });
 });
 
 const PORT = process.env.PORT || 5000;

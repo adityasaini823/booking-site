@@ -112,7 +112,6 @@ export default function Navigation() {
               <NavLinkStyled to="/admin">Admin</NavLinkStyled>
             )}
           </Box>
-        {/* Avatar */}
         
           {isAuthenticated ? (
             <>
@@ -122,7 +121,7 @@ export default function Navigation() {
         aria-haspopup="true"
         aria-expanded={open ? 'true' : undefined}
         onClick={handleClick}
-           src={user?.avatar||"https://randomuser.me/api/portraits/men/32.jpg"}
+           src={user?.avatar}
            sx={{ width: 24, height: 24 }}
          />
          <Menu

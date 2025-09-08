@@ -13,6 +13,7 @@ import Navigation from "./components/Navigation";
 import HomePage from "./pages/HomePage";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import ForgetPassword from "./pages/ForgetPassword";
 
 // User Pages
 import BookTrip from "./pages/BookTrip";
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgetPassword />} />
 
         <Route path="/booktrip/:id" element={
             <ProtectedRoute roles={["user", "admin"]}>

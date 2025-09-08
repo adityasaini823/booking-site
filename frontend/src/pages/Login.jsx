@@ -173,7 +173,7 @@ export default function Login() {
                 marginBottom: 2,
               }}
             >
-              <Link href="#" underline="hover" sx={{ fontSize: "14px" }}>
+              <Link href="/forgot-password" underline="hover" sx={{ fontSize: "14px" }}>
                 Forgot password?
               </Link>
             </Box>

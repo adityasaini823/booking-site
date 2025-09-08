@@ -2,7 +2,6 @@ import React from "react";
 import { useUser } from "../context/UserContext";
 import BookingCard from "../components/BookingCard";
 import "./Profile.css";
-import Button from "@mui/material/Button";
 import { useNavigate } from "react-router-dom";
 export default function Profile() {
   const { user, loading, error } = useUser();
@@ -35,7 +34,7 @@ export default function Profile() {
     <div className="profile-container">
       <div className="profile-info">
         <img
-          src={user?.avatar || "https://randomuser.me/api/portraits/men/32.jpg"}
+          src={user?.avatar }
           alt={user?.name || "User"}
           className="profile-avatar"
         />

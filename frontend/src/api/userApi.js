@@ -56,6 +56,24 @@ export const userApi = {
       throw new Error(error.response?.data?.message || 'Failed to update user profile');
     }
   },
+
+  uploadProfilePicture: async (file) => {
+    try {
+      const token = localStorage.getItem('token');
+      const formData = new FormData();
+      formData.append('avatar', file);
+      
+      const response = await api.post('/trips/profile/upload-avatar', formData, {
+        headers: { 
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      return response.data;
+    } catch (error) {
+      throw new Error(error.response?.data?.message || 'Failed to upload profile picture');
+    }
+  },
   getAllTrips: async () => {
     try {
       const response = await api.get('/trips');
