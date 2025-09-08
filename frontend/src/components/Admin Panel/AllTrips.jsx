@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '../../api/adminApi';
+import { useToast } from '../../context/ToastContext';
 
-// Loading component
+
 const LoadingSpinner = () => (
   <div style={{ 
     display: 'flex', 
@@ -16,7 +17,6 @@ const LoadingSpinner = () => (
   </div>
 );
 
-// Error component
 const ErrorMessage = ({ message, onRetry }) => (
   <div style={{ 
     display: 'flex', 
@@ -50,14 +50,15 @@ const ErrorMessage = ({ message, onRetry }) => (
   </div>
 );
 
-// AllTrips Component
 export default function AllTrips() {
+  const { showSuccess, showError, showWarning } = useToast();
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingTrip, setEditingTrip] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [newTrip, setNewTrip] = useState({
     from: '',
     to: '',
@@ -72,7 +73,7 @@ export default function AllTrips() {
     description: ''
   });
 
-  // Fetch trips data
+
   const fetchTrips = async () => {
     try {
       setLoading(true);
@@ -111,6 +112,7 @@ export default function AllTrips() {
     } catch (err) {
       console.error('Error fetching trips:', err);
       setError(err.message || 'Failed to load trips');
+      showError('Failed to load trips. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -164,8 +166,131 @@ export default function AllTrips() {
       setShowEditModal(true);
     } catch (err) {
       console.error('Error opening edit modal:', err);
-      alert('Failed to open edit form. Please try again.');
+      showError('Failed to open edit form. Please try again.');
     }
+  };
+
+  // Comprehensive validation function
+  const validateTripData = (tripData) => {
+    const errors = [];
+
+    // Required field validation
+    if (!tripData.from || tripData.from.trim().length === 0) {
+      errors.push('Departure location is required');
+    }
+    if (!tripData.to || tripData.to.trim().length === 0) {
+      errors.push('Arrival location is required');
+    }
+    if (!tripData.departureDate) {
+      errors.push('Departure date is required');
+    }
+    if (!tripData.departureTime) {
+      errors.push('Departure time is required');
+    }
+    if (!tripData.arrivalDate) {
+      errors.push('Arrival date is required');
+    }
+    if (!tripData.arrivalTime) {
+      errors.push('Arrival time is required');
+    }
+    if (!tripData.price || tripData.price.toString().trim().length === 0) {
+      errors.push('Price is required');
+    }
+    if (!tripData.totalSeats || tripData.totalSeats.toString().trim().length === 0) {
+      errors.push('Total seats is required');
+    }
+    if (!tripData.busNumber || tripData.busNumber.trim().length === 0) {
+      errors.push('Bus number is required');
+    }
+    if (!tripData.operator || tripData.operator.trim().length === 0) {
+      errors.push('Operator name is required');
+    }
+
+    // Location validation
+    if (tripData.from && tripData.to && tripData.from.trim().toLowerCase() === tripData.to.trim().toLowerCase()) {
+      errors.push('Departure and arrival locations cannot be the same');
+    }
+
+    // Date and time validation
+    if (tripData.departureDate && tripData.arrivalDate) {
+      const departureDate = new Date(tripData.departureDate);
+      const arrivalDate = new Date(tripData.arrivalDate);
+      
+      if (arrivalDate < departureDate) {
+        errors.push('Arrival date cannot be before departure date');
+      }
+      
+      // If same date, check time
+      if (arrivalDate.toDateString() === departureDate.toDateString() && tripData.departureTime && tripData.arrivalTime) {
+        const departureTime = tripData.departureTime;
+        const arrivalTime = tripData.arrivalTime;
+        
+        if (arrivalTime <= departureTime) {
+          errors.push('Arrival time must be after departure time');
+        }
+      }
+    }
+
+    // Future date validation
+    if (tripData.departureDate) {
+      const departureDate = new Date(tripData.departureDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0); // Reset time to start of day
+      
+      if (departureDate < today) {
+        errors.push('Departure date cannot be in the past');
+      }
+    }
+
+    // Price validation
+    if (tripData.price) {
+      const price = parseFloat(tripData.price);
+      if (isNaN(price)) {
+        errors.push('Price must be a valid number');
+      } else if (price <= 0) {
+        errors.push('Price must be greater than 0');
+      } else if (price > 10000) {
+        errors.push('Price cannot exceed $10,000');
+      } else if (price < 1) {
+        errors.push('Price must be at least $1');
+      }
+    }
+
+    // Seats validation
+    if (tripData.totalSeats) {
+      const seats = parseInt(tripData.totalSeats);
+      if (isNaN(seats)) {
+        errors.push('Total seats must be a valid number');
+      } else if (seats < 1) {
+        errors.push('Total seats must be at least 1');
+      } else if (seats > 100) {
+        errors.push('Total seats cannot exceed 100');
+      }
+    }
+
+    // String length validation
+    if (tripData.from && tripData.from.trim().length < 2) {
+      errors.push('Departure location must be at least 2 characters');
+    }
+    if (tripData.to && tripData.to.trim().length < 2) {
+      errors.push('Arrival location must be at least 2 characters');
+    }
+    if (tripData.busNumber && tripData.busNumber.trim().length < 2) {
+      errors.push('Bus number must be at least 2 characters');
+    }
+    if (tripData.operator && tripData.operator.trim().length < 2) {
+      errors.push('Operator name must be at least 2 characters');
+    }
+
+    // Time format validation
+    if (tripData.departureTime && !/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(tripData.departureTime)) {
+      errors.push('Departure time must be in HH:MM format (e.g., 14:30)');
+    }
+    if (tripData.arrivalTime && !/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(tripData.arrivalTime)) {
+      errors.push('Arrival time must be in HH:MM format (e.g., 14:30)');
+    }
+
+    return errors;
   };
 
   const handleDeleteTrip = async (tripId) => {
@@ -175,14 +300,14 @@ export default function AllTrips() {
         
         if (response.success) {
           setTrips(trips.filter(trip => trip.id !== tripId));
-          alert(`Trip ${tripId} deleted successfully!`);
+          showSuccess(`Trip deleted successfully!`);
         }
       } catch (err) {
         console.error('Error deleting trip:', err);
         if (err.response && err.response.data && err.response.data.message) {
-          alert(`Cannot delete trip: ${err.response.data.message}`);
+          showError(`Cannot delete trip: ${err.response.data.message}`);
         } else {
-          alert(`Failed to delete trip: ${err.error}`);
+          showError(`Failed to delete trip: ${err.error}`);
         }
       }
     }
@@ -191,21 +316,24 @@ export default function AllTrips() {
   const handleAddTrip = async () => {
     try {
       console.log("Adding new trip:", newTrip);
-      if (!newTrip.from || !newTrip.to || !newTrip.departureDate || !newTrip.departureTime || 
-          !newTrip.arrivalDate || !newTrip.arrivalTime || !newTrip.price || !newTrip.totalSeats || 
-          !newTrip.busNumber || !newTrip.operator) {
-        alert('Please fill in all required fields');
+      
+      // Run comprehensive validation
+      const validationErrors = validateTripData(newTrip);
+      if (validationErrors.length > 0) {
+        showError(validationErrors[0]); // Show first error
         return;
       }
+      
+      // Additional data type validation
       const price = parseFloat(newTrip.price);
       const totalSeats = parseInt(newTrip.totalSeats);
       
-      if (isNaN(price) || price <= 0) {
-        alert('Price must be a valid positive number');
+      if (isNaN(price)) {
+        showError('Price must be a valid number');
         return;
       }
-      if (isNaN(totalSeats) || totalSeats < 1 || totalSeats > 100) {
-        alert('Total seats must be a valid number between 1 and 100');
+      if (isNaN(totalSeats)) {
+        showError('Total seats must be a valid number');
         return;
       }
       
@@ -231,6 +359,7 @@ export default function AllTrips() {
       
       if (response.success) {
         setShowAddModal(false);
+        setFieldErrors({});
         setNewTrip({
           from: '',
           to: '',
@@ -245,17 +374,28 @@ export default function AllTrips() {
           description: ''
         });
         fetchTrips();
-        alert('Trip added successfully!');
+        showSuccess('Trip added successfully!');
       }
     } catch (err) {
-      console.error('Error adding trip:', err);
       
-      // Handle validation errors from backend
-      if (err.response && err.response.data && err.response.data.errors) {
-        const errorMessages = err.response.data.errors.join('\n');
-        alert(`Validation failed:\n\n${errorMessages}`);
+      console.error('Error adding trip:', err);
+      if (err.response && err.response.data) {
+       
+        if (err.response.data.errors && Array.isArray(err.response.data.errors)) {
+          
+          const errorMessages = err.response.data.errors.join(', ');
+          showError(errorMessages);
+        } else if (err.response.data.message) {
+          showError(err.response.data.message); 
+        } else if (err.response.data.error) {
+          showError(err.response.data.error);
+        } else {
+          // Fallback: try to extract any error message from the response
+          const errorMsg = err.response.data.message || err.response.data.error || err.message || 'Unknown error';
+          showError(`Failed to add trip: ${errorMsg}`);
+        }
       } else {
-        alert(`Failed to add trip: ${err.message}`);
+        showError(`Failed to add trip: ${err.message || 'Unknown error'}`);
       }
     }
   };
@@ -266,27 +406,87 @@ export default function AllTrips() {
       ...prev,
       [name]: value
     }));
+    
+    // Real-time validation
+    const errors = validateField(name, value);
+    setFieldErrors(prev => ({
+      ...prev,
+      [name]: errors.length > 0 ? errors[0] : null
+    }));
+  };
+
+  // Real-time validation for individual fields
+  const validateField = (fieldName, value) => {
+    const errors = [];
+    
+    switch (fieldName) {
+      case 'from':
+      case 'to':
+        if (value && value.trim().length < 2) {
+          errors.push(`${fieldName === 'from' ? 'Departure' : 'Arrival'} location must be at least 2 characters`);
+        }
+        break;
+      case 'price':
+        if (value) {
+          const price = parseFloat(value);
+          if (isNaN(price)) {
+            errors.push('Price must be a valid number');
+          } else if (price <= 0) {
+            errors.push('Price must be greater than 0');
+          } else if (price > 10000) {
+            errors.push('Price cannot exceed $10,000');
+          }
+        }
+        break;
+      case 'totalSeats':
+        if (value) {
+          const seats = parseInt(value);
+          if (isNaN(seats)) {
+            errors.push('Total seats must be a valid number');
+          } else if (seats < 1) {
+            errors.push('Total seats must be at least 1');
+          } else if (seats > 100) {
+            errors.push('Total seats cannot exceed 100');
+          }
+        }
+        break;
+      case 'departureTime':
+      case 'arrivalTime':
+        if (value && !/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(value)) {
+          errors.push(`${fieldName === 'departureTime' ? 'Departure' : 'Arrival'} time must be in HH:MM format (e.g., 14:30)`);
+        }
+        break;
+      case 'busNumber':
+      case 'operator':
+        if (value && value.trim().length < 2) {
+          errors.push(`${fieldName === 'busNumber' ? 'Bus number' : 'Operator name'} must be at least 2 characters`);
+        }
+        break;
+    }
+    
+    return errors;
   };
 
   const handleUpdateTrip = async () => {
     try {
       
-      if (!newTrip.from || !newTrip.to || !newTrip.departureDate || !newTrip.departureTime || 
-          !newTrip.arrivalDate || !newTrip.arrivalTime || !newTrip.price || !newTrip.totalSeats || 
-          !newTrip.busNumber || !newTrip.operator) {
-        alert('Please fill in all required fields');
+      // Run comprehensive validation
+      const validationErrors = validateTripData(newTrip);
+      if (validationErrors.length > 0) {
+        showError(validationErrors[0]); // Show first error
         return;
       }
-
+      
+      // Additional data type validation
       const price = parseFloat(newTrip.price);
       const totalSeats = parseInt(newTrip.totalSeats);
       
-      if (isNaN(price) || price <= 0) {
-        alert('Price must be a valid positive number');
+      if (isNaN(price)) {
+        showError('Price must be a valid number');
         return;
       }
-      if (isNaN(totalSeats) || totalSeats < 1 || totalSeats > 100) {
-        alert('Total seats must be a valid number between 1 and 100');
+      if (isNaN(totalSeats)) {
+        showError('Total seats must be a valid number');
         return;
       }
       
@@ -312,6 +512,7 @@ export default function AllTrips() {
       if (response.success) {
         setShowEditModal(false);
         setEditingTrip(null);
+        setFieldErrors({});
         setNewTrip({
           from: '',
           to: '',
@@ -326,17 +527,30 @@ export default function AllTrips() {
           description: ''
         });
         fetchTrips();
-        alert('Trip updated successfully!');
+        showSuccess('Trip updated successfully!');
       }
     } catch (err) {
       console.error('Error updating trip:', err);
       
       // Handle validation errors from backend
-      if (err.response && err.response.data && err.response.data.errors) {
-        const errorMessages = err.response.data.errors.join('\n');
-        alert(`Validation failed:\n\n${errorMessages}`);
+      if (err.response && err.response.data) {
+        
+        // Check for different error formats
+        if (err.response.data.errors && Array.isArray(err.response.data.errors)) {
+         
+          const errorMessages = err.response.data.errors.join(', ');
+          showError(errorMessages); 
+        } else if (err.response.data.message) {
+          showError(err.response.data.message);
+        } else if (err.response.data.error) {
+          showError(err.response.data.error); 
+        } else {
+         
+          const errorMsg = err.response.data.message || err.response.data.error || err.message || 'Unknown error';
+          showError(`Failed to update trip: ${errorMsg}`);
+        }
       } else {
-        alert(`Failed to update trip: ${err.message}`);
+        showError(`Failed to update trip: ${err.message || 'Unknown error'}`);
       }
     }
   };

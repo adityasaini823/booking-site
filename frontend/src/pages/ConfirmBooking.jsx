@@ -1,22 +1,19 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useUser } from "../context/UserContext";
+import { useToast } from "../context/ToastContext";
 import userApi from "../api/userApi";
 
 export default function ConfirmBooking() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useUser();
-  // console.log('User data:', user);
-  // console.log('User name:', user?.name);
-  // console.log('User email:', user?.email);
-  // console.log('User ID:', user?._id);
+  const { showSuccess, showError } = useToast();
   const bookingState = location.state;
   console.log(bookingState);
   const  tripId  = bookingState.tripData._id;
   bookingState.tripId = tripId;
   bookingState.userId = user?._id;
-  // console.log(tripId);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -40,7 +37,6 @@ export default function ConfirmBooking() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Auto-fill user data and set booking data
   useEffect(() => {
     if (user) {
       setFormData(prev => ({
@@ -87,13 +83,13 @@ export default function ConfirmBooking() {
 
       // Validate required fields
       if (!formData.fullName || !formData.email || !formData.phone) {
-        alert('Please fill in all required personal details');
+        showError('Please fill in all required personal details');
         return;
       }
 
       if (formData.paymentMethod === 'card') {
         if (!formData.cardNumber || !formData.cardholderName || !formData.expiryDate || !formData.cvv) {
-          alert('Please fill in all card details');
+          showError('Please fill in all card details');
           return;
         }
       }
@@ -126,6 +122,7 @@ export default function ConfirmBooking() {
       
       if (response.success) {
         console.log('Booking created successfully:', response.data);
+        showSuccess('Booking confirmed successfully! Redirecting to your ticket...');
         
         // Navigate to ticket generated page with booking data
         navigate('/ticket-generated', { 
@@ -142,6 +139,7 @@ export default function ConfirmBooking() {
     } catch (err) {
       console.error('Booking error:', err);
       setError(err.message || 'Failed to complete booking. Please try again.');
+      showError(err.message || 'Failed to complete booking. Please try again.');
     } finally {
       setLoading(false);
     }

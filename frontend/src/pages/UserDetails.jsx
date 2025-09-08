@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useUser } from "../context/UserContext";
+import { useToast } from "../context/ToastContext";
 import { userApi } from "../api/userApi";
 
 export default function AccountProfile() {
   const { user: contextUser } = useUser();
+  const { showSuccess, showError } = useToast();
   
   const [userProfile, setUserProfile] = useState({
     name: "",
@@ -44,6 +46,7 @@ export default function AccountProfile() {
       } catch (err) {
         console.error("Error fetching user profile:", err);
         setError(err.message || "Failed to load user profile");
+        showError("Failed to load user profile. Using cached data.");
         
         // Fallback to context user data if API fails
         if (contextUser) {
@@ -97,7 +100,15 @@ export default function AccountProfile() {
       await userApi.updateUserProfile(updateData);
       
       setOpen(false);
-      // You could add a success message here
+      
+      // Show specific success message based on field type
+      if (field === 'password') {
+        showSuccess('Password updated successfully!');
+      } else if (field === 'email') {
+        showSuccess('Email updated successfully!');
+      } else {
+        showSuccess(`${field.charAt(0).toUpperCase() + field.slice(1)} updated successfully!`);
+      }
     } catch (err) {
       console.error("Error updating profile:", err);
       // Revert local state on error
@@ -106,6 +117,7 @@ export default function AccountProfile() {
         [field]: userProfile[field], // Revert to original value
       }));
       setError(err.message || "Failed to update profile");
+      showError(err.message || "Failed to update profile. Please try again.");
     }
   };
 

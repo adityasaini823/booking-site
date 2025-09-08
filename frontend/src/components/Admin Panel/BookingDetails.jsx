@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '../../api/adminApi';
+import { useToast } from '../../context/ToastContext';
 
 // Loading component
 const LoadingSpinner = () => (
@@ -53,8 +54,9 @@ const ErrorMessage = ({ message, onRetry }) => (
   
   
   
-// BookingDetails Component
+
 export default function BookingDetails() {
+  const { showSuccess, showError, showInfo } = useToast();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -137,10 +139,10 @@ export default function BookingDetails() {
     try {
       console.log("Edit booking:", booking);
       // For now, just show booking details
-      alert(`Booking Details:\nID: ${booking.id}\nUser: ${booking.user}\nRoute: ${booking.tripRoute}\nStatus: ${booking.status}`);
+      showInfo(`Booking Details: ID: ${booking.id}, User: ${booking.user}, Route: ${booking.tripRoute}, Status: ${booking.status}`);
     } catch (err) {
       console.error('Error viewing booking:', err);
-      alert('Failed to load booking details. Please try again.');
+      showError('Failed to load booking details. Please try again.');
     }
   };
 
@@ -159,17 +161,17 @@ export default function BookingDetails() {
         
         // Remove from local state
         setBookings(bookings.filter(booking => booking.id !== bookingId));
-        alert(`Booking ${bookingId} deleted successfully!`);
+        showSuccess(`Booking deleted successfully!`);
       } catch (err) {
         console.error('Error deleting booking:', err);
-        alert('Failed to delete booking. Please try again.');
+        showError('Failed to delete booking. Please try again.');
       }
     }
   };
 
   const handleStatusUpdate = async (bookingId, newStatus) => {
     try {
-      // Find the original booking ID from the transformed data
+     
       const booking = bookings.find(b => b.id === bookingId);
       const originalBookingId = booking?.originalBooking?._id;
       
@@ -179,18 +181,18 @@ export default function BookingDetails() {
       
       await adminApi.updateBookingStatus(originalBookingId, newStatus);
       
-      // Update local state
+      
       setBookings(bookings.map(booking => 
         booking.id === bookingId ? { ...booking, status: newStatus } : booking
       ));
-      alert(`Booking ${bookingId} status updated to ${newStatus}!`);
+      showSuccess(`Booking status updated to ${newStatus}!`);
     } catch (err) {
       console.error('Error updating booking status:', err);
-      alert('Failed to update booking status. Please try again.');
+      showError('Failed to update booking status. Please try again.');
     }
   };
 
-  // Show loading state
+
   if (loading) {
     return (
       <div className="section">

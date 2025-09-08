@@ -92,7 +92,6 @@ export const createTrip = async (req, res) => {
       errors.push('Operator is required and must be at least 2 characters');
     }
 
-    // Date validation
     if (departureDate && arrivalDate) {
       const departure = new Date(departureDate);
       const arrival = new Date(arrivalDate);
@@ -102,7 +101,6 @@ export const createTrip = async (req, res) => {
       }
     }
 
-    // Time validation for same day trips
     if (departureDate && arrivalDate && 
         departureDate === arrivalDate && 
         departureTime && arrivalTime) {
@@ -111,19 +109,6 @@ export const createTrip = async (req, res) => {
       }
     }
 
-    // Check for duplicate bus number on same date
-    if (busNumber && departureDate) {
-      const existingTrip = await Trip.findOne({
-        busNumber: busNumber.trim(),
-        departureDate: new Date(departureDate)
-      });
-      
-      if (existingTrip) {
-        errors.push('Bus number is already assigned to another trip on the same date');
-      }
-    }
-
-    // If there are validation errors, return them
     if (errors.length > 0) {
       return res.status(400).json({
         success: false,
@@ -132,7 +117,6 @@ export const createTrip = async (req, res) => {
       });
     }
 
-    // Create trip data object
     const tripData = {
       from: from.trim(),
       to: to.trim(),
@@ -142,7 +126,7 @@ export const createTrip = async (req, res) => {
       arrivalTime: arrivalTime.trim(),
       price: parseFloat(price),
       totalSeats: parseInt(totalSeats),
-      availableSeats: parseInt(totalSeats), // Initially all seats are available
+      availableSeats: parseInt(totalSeats), 
       busNumber: busNumber.trim(),
       operator: operator.trim(),
       description: description ? description.trim() : '',
@@ -370,15 +354,15 @@ export const deleteTrip = async (req, res) => {
       });
     }
 
-    // Check if trip has any bookings
-    const hasBookings = await Booking.findOne({ trip: tripId });
+    // // Check if trip has any bookings
+    // const hasBookings = await Booking.findOne({ trip: tripId });
     
-    if (hasBookings) {
-      return res.status(400).json({
-        success: false,
-        message: 'Cannot delete trip with existing bookings. Please cancel all bookings first.'
-      });
-    }
+    // if (hasBookings) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     message: 'Cannot delete trip with existing bookings. Please cancel all bookings first.'
+    //   });
+    // }
 
     await Trip.findByIdAndDelete(tripId);
     

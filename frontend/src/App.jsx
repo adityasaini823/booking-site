@@ -5,6 +5,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import theme from './theme';
 import { store } from './redux/store';
 import { UserProvider } from './context/UserContext';
+import { ToastProvider } from './context/ToastContext';
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navigation from "./components/Navigation";
 
@@ -33,9 +34,10 @@ export default function App() {
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <UserProvider>
-          <Router>
-            <Navigation />
-            <Routes>
+          <ToastProvider>
+            <Router>
+              <Navigation />
+              <Routes>
         {/* Public Routes */}
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<Login />} />
@@ -104,8 +106,9 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-            </Routes>
-          </Router>
+              </Routes>
+            </Router>
+          </ToastProvider>
         </UserProvider>
       </ThemeProvider>
     </Provider>
